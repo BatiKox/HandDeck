@@ -1,0 +1,151 @@
+<UserControl x:Class="HandDeck.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:HandDeck.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,12">
+            <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.dashboard}"/>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.server}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="12" Height="12" Margin="0,2,10,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource OkBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Style="{StaticResource Big}" Text="{Binding StatusText}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.port}"/>
+                            <TextBlock Style="{StaticResource Body}" Text="{Binding Port}" Margin="8,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource AccentButton}" Content="{loc:T dash.restart}"
+                            Command="{Binding RestartServerCommand}" VerticalAlignment="Top"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.addresses}"/>
+                    <ItemsControl ItemsSource="{Binding Addresses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock Style="{StaticResource Body}" Text="{Binding Address}" FontWeight="SemiBold" MinWidth="130"/>
+                                    <TextBlock Style="{StaticResource Sub}" Text="{Binding Kind}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.noaddresses}"
+                               Visibility="{Binding NoAddresses, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.connected}"/>
+                    <ItemsControl ItemsSource="{Binding Clients}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Body}" Text="{Binding Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource Sub}" Text="{Binding Kind}"/>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource Sub}" Text="{Binding Remote}"/>
+                                    <TextBlock Grid.Column="3" Style="{StaticResource Sub}" Text="{Binding Latency}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.none}"
+                               Visibility="{Binding NoClients, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.stats}"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.cpu}"/>
+                            <TextBlock Style="{StaticResource Big}" Text="{Binding CpuUsage}"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{Binding CpuName}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.temp}"/>
+                            <TextBlock Style="{StaticResource Big}" Text="{Binding CpuTemp}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.ram}"/>
+                            <TextBlock Style="{StaticResource Body}" FontSize="16" FontWeight="SemiBold" Text="{Binding RamText}" Margin="0,6,8,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.uptime}"/>
+                            <TextBlock Style="{StaticResource Body}" FontSize="16" FontWeight="SemiBold" Text="{Binding UptimeText}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.gpu}"/>
+                            <TextBlock Style="{StaticResource Big}" Text="{Binding GpuUsage}"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{Binding GpuName}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.gputemp}"/>
+                            <TextBlock Style="{StaticResource Big}" Text="{Binding GpuTemp}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.vram}"/>
+                            <TextBlock Style="{StaticResource Body}" FontSize="16" FontWeight="SemiBold" Text="{Binding GpuVram}" Margin="0,6,8,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T dash.adminhint}" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.disks}"/>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding DisksText}" FontFamily="Consolas" FontSize="12"/>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.network}" Margin="0,16,0,10"/>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding NetworkText}"/>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T dash.battery}" Margin="0,16,0,10"/>
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding BatteryText}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

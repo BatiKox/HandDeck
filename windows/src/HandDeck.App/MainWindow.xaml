@@ -1,0 +1,39 @@
+<Window x:Class="HandDeck.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:HandDeck.App.Localization"
+        xmlns:v="clr-namespace:HandDeck.App.Views"
+        Title="HandDeck" Width="1000" Height="700" MinWidth="860" MinHeight="560"
+        Icon="pack://application:,,,/Assets/handdeck.ico"
+        Background="{DynamicResource BgBrush}" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,24,20,22">
+                    <Image Source="pack://application:,,,/Assets/handdeck.ico" Width="30" Height="30" Margin="0,0,10,0"/>
+                    <TextBlock Text="HandDeck" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.dashboard}" IsChecked="{Binding IsDashboard, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.devices}" IsChecked="{Binding IsDevices, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.macros}" IsChecked="{Binding IsMacros, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.settings}" IsChecked="{Binding IsSettings, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.logs}" IsChecked="{Binding IsLogs, Mode=TwoWay}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <v:DashboardView DataContext="{Binding Dashboard}" Visibility="{Binding DataContext.IsDashboard, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <v:DevicesView DataContext="{Binding Devices}" Visibility="{Binding DataContext.IsDevices, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <v:MacrosView DataContext="{Binding Macros}" Visibility="{Binding DataContext.IsMacros, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <v:SettingsView DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettings, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <v:LogsView DataContext="{Binding Logs}" Visibility="{Binding DataContext.IsLogs, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+        </Grid>
+    </Grid>
+</Window>

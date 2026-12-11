@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HandDeck.App/HandDeck.App.csproj" />
+    <Project Path="src/HandDeck.Core/HandDeck.Core.csproj" />
+    <Project Path="src/HandDeck.Platform/HandDeck.Platform.csproj" />
+    <Project Path="src/HandDeck.Server/HandDeck.Server.csproj" />
+  </Folder>
+  <Project Path="../tests/HandDeck.IntegrationTests/HandDeck.IntegrationTests.csproj" />
+  <Project Path="../tests/HandDeck.PlatformSmoke/HandDeck.PlatformSmoke.csproj" />
+  <Project Path="../tests/HandDeck.PlatformTests/HandDeck.PlatformTests.csproj" />
+  <Project Path="../tests/HandDeck.TestServer/HandDeck.TestServer.csproj" />
+  <Project Path="../tests/HandDeck.TestSupport/HandDeck.TestSupport.csproj" />
+  <Project Path="HandDeck.Tests/HandDeck.Tests.csproj" />
+</Solution>

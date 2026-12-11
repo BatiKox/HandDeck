@@ -1,0 +1,242 @@
+<UserControl x:Class="HandDeck.App.Views.MacrosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:HandDeck.App.Localization"
+             xmlns:vm="clr-namespace:HandDeck.App.ViewModels"
+             xmlns:svc="clr-namespace:HandDeck.App.Services">
+    <UserControl.Resources>
+        <svc:HexToBrushConverter x:Key="HexToBrush"/>
+        <svc:IconKeyToLabelConverter x:Key="IconLabel"/>
+    </UserControl.Resources>
+    <Grid Margin="28,24,28,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.macros}"/>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14">
+            <StackPanel>
+                <CheckBox Content="{loc:T macro.enabled}" IsChecked="{Binding MacrosEnabled, Mode=TwoWay}"/>
+                <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.info}" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- profile i elementy -->
+            <Border Style="{StaticResource Card}" Margin="0,0,14,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.profile}"/>
+                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,0,0,8"/>
+                        <TextBox Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,0,0,8"
+                                 IsEnabled="{Binding HasProfile}"/>
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button Content="{loc:T macro.addprofile}" Command="{Binding AddProfileCommand}" Margin="0,0,8,0"/>
+                            <Button Content="{loc:T macro.deleteprofile}" Command="{Binding DeleteProfileCommand}" IsEnabled="{Binding HasProfile}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button Content="{loc:T macro.addbutton}" Command="{Binding AddButtonCommand}" IsEnabled="{Binding HasProfile}" Margin="0,0,6,6"/>
+                        <Button Content="{loc:T macro.addfolder}" Command="{Binding AddFolderCommand}" IsEnabled="{Binding HasProfile}" Margin="0,0,6,6"/>
+                        <Button Content="▲" Command="{Binding MoveNodeCommand}" CommandParameter="up" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
+                        <Button Content="▼" Command="{Binding MoveNodeCommand}" CommandParameter="down" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
+                        <Button Content="{loc:T macro.delete}" Command="{Binding DeleteNodeCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
+                    </WrapPanel>
+                    <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Background="Transparent" BorderThickness="0" MinHeight="160">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="{Binding IndentWidth, StringFormat='{}{0},0,0,0'}">
+                                    <Border Width="14" Height="14" CornerRadius="4" Margin="0,0,8,0" VerticalAlignment="Center"
+                                            Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- edytor -->
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.select}" Visibility="{Binding HasSelection, Converter={StaticResource InvBoolToVis}}"/>
+
+                        <!-- folder -->
+                        <StackPanel DataContext="{Binding SelectedFolder}" Visibility="{Binding DataContext.HasFolder, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.folder}"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.name}"/>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,2,0,10"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.color}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                <Border Width="24" Height="24" CornerRadius="6" Margin="0,0,8,0" Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
+                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" MaxLength="7"/>
+                                <ItemsControl ItemsSource="{x:Static vm:MacrosViewModel.Palette}" Margin="10,0,0,0">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Width="24" Height="24" Margin="0,0,5,0" Padding="0" BorderThickness="0" Cursor="Hand"
+                                                    Background="{Binding Hex, Converter={StaticResource HexToBrush}}"
+                                                    Command="{Binding DataContext.ApplyColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Hex}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.icon}"/>
+                            <ComboBox ItemsSource="{x:Static vm:MacrosViewModel.IconKeys}" SelectedItem="{Binding IconKey, Mode=TwoWay}" Width="220" HorizontalAlignment="Left" Margin="0,2,0,0">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource IconLabel}}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- przycisk -->
+                        <StackPanel DataContext="{Binding SelectedButton}" Visibility="{Binding DataContext.HasButton, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.button}"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.name}"/>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,2,0,10"/>
+
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.color}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                <Border Width="24" Height="24" CornerRadius="6" Margin="0,0,8,0" Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
+                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" MaxLength="7"/>
+                                <ItemsControl ItemsSource="{x:Static vm:MacrosViewModel.Palette}" Margin="10,0,0,0">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Width="24" Height="24" Margin="0,0,5,0" Padding="0" BorderThickness="0" Cursor="Hand"
+                                                    Background="{Binding Hex, Converter={StaticResource HexToBrush}}"
+                                                    Command="{Binding DataContext.ApplyColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Hex}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.icon}"/>
+                            <WrapPanel Margin="0,2,0,10">
+                                <ComboBox ItemsSource="{x:Static vm:MacrosViewModel.IconKeys}" SelectedItem="{Binding IconKey, Mode=TwoWay}" Width="200" Margin="0,0,8,0">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource IconLabel}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Content="{loc:T macro.icon.custom}" Command="{Binding DataContext.ImportIconCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,8,0"/>
+                                <Button Content="{loc:T macro.icon.clear}" Command="{Binding DataContext.ClearIconCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        IsEnabled="{Binding HasCustomIcon}"/>
+                            </WrapPanel>
+
+                            <CheckBox Content="{loc:T macro.confirm}" IsChecked="{Binding RequireConfirmation, Mode=TwoWay}" Margin="0,0,0,4"/>
+                            <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource WarnBrush}" Text="{loc:T macro.confirm.warning}" Margin="0,0,0,10">
+                                <TextBlock.Visibility>
+                                    <MultiBinding Converter="{StaticResource AndNotToVis}">
+                                        <Binding Path="IsDangerous"/>
+                                        <Binding Path="RequireConfirmation"/>
+                                    </MultiBinding>
+                                </TextBlock.Visibility>
+                            </TextBlock>
+
+                            <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.actions}" Margin="0,8,0,8"/>
+                            <ListBox ItemsSource="{Binding Actions}" SelectedItem="{Binding SelectedAction, Mode=TwoWay}" MinHeight="90" MaxHeight="200" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding Summary}" Style="{StaticResource Body}"/></DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <WrapPanel Margin="0,8,0,10">
+                                <ComboBox ItemsSource="{Binding DataContext.ActionTypes, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          SelectedItem="{Binding DataContext.NewActionType, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                                          DisplayMemberPath="Label" Width="220" Margin="0,0,8,0"/>
+                                <Button Content="{loc:T macro.addaction}" Command="{Binding DataContext.AddActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,8,0"/>
+                                <Button Content="▲" Command="{Binding DataContext.MoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="up" Margin="0,0,6,0"/>
+                                <Button Content="▼" Command="{Binding DataContext.MoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="down" Margin="0,0,6,0"/>
+                                <Button Content="{loc:T macro.removeaction}" Command="{Binding DataContext.RemoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            </WrapPanel>
+
+                            <!-- parametry wybranej akcji -->
+                            <StackPanel DataContext="{Binding SelectedAction}">
+                                <StackPanel Visibility="{Binding HasPath, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.path}"/>
+                                    <DockPanel Margin="0,2,0,6">
+                                        <Button DockPanel.Dock="Right" Content="{loc:T macro.browse}" Margin="8,0,0,0"
+                                                Command="{Binding DataContext.BrowseProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                Visibility="{Binding IsLaunch, Converter={StaticResource BoolToVis}}"/>
+                                        <Button DockPanel.Dock="Right" Content="{loc:T macro.browse}" Margin="8,0,0,0"
+                                                Command="{Binding DataContext.BrowseFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                Visibility="{Binding IsFolder, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                    <StackPanel Visibility="{Binding IsLaunch, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.args}"/>
+                                        <TextBox Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding IsUrl, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.url}"/>
+                                    <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding IsPick, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.choices}"/>
+                                    <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" MinHeight="60" MaxHeight="140" Background="Transparent" Margin="0,2,0,4">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource Body}">
+                                                    <Run Text="{Binding Label}"/><Run Text=" — "/><Run Text="{Binding Value}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button Content="{loc:T macro.addchoice}" Command="{Binding DataContext.AddChoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,6,0"/>
+                                        <Button Content="{loc:T macro.removechoice}" Command="{Binding DataContext.RemoveChoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                    </WrapPanel>
+                                    <StackPanel DataContext="{Binding SelectedChoice}">
+                                        <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.choicelabel}"/>
+                                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Sub}">
+                                                    <Setter Property="Text" Value="{loc:T macro.path}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUrl}" Value="True">
+                                                            <Setter Property="Text" Value="{loc:T macro.url}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding IsKeys, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.keys}"/>
+                                    <WrapPanel Margin="0,2,0,6">
+                                        <CheckBox Content="Ctrl" IsChecked="{Binding Ctrl, Mode=TwoWay}" Margin="0,0,12,0"/>
+                                        <CheckBox Content="Shift" IsChecked="{Binding Shift, Mode=TwoWay}" Margin="0,0,12,0"/>
+                                        <CheckBox Content="Alt" IsChecked="{Binding Alt, Mode=TwoWay}" Margin="0,0,12,0"/>
+                                        <CheckBox Content="Win" IsChecked="{Binding Win, Mode=TwoWay}" Margin="0,0,12,0"/>
+                                        <ComboBox ItemsSource="{x:Static vm:KeyOption.All}" SelectedItem="{Binding MainKey, Mode=TwoWay}" DisplayMemberPath="Name" Width="180"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding IsDelay, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.delay}"/>
+                                    <TextBox Text="{Binding DelayMs, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" Margin="0,2,0,6"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource DangerBrush}" Text="{Binding Error}" Margin="0,0,0,6"/>
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ValidationText}" Margin="0,4,0,6"/>
+                            <Button Style="{StaticResource AccentButton}" Content="{loc:T macro.test}" HorizontalAlignment="Left"
+                                    Command="{Binding DataContext.TestButtonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="3" Style="{StaticResource Sub}" Text="{Binding StatusText}" Margin="0,4,0,0"/>
+    </Grid>
+</UserControl>

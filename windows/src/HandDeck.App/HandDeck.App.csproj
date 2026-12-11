@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe: aplikacja okienkowa bez konsoli -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>HandDeck</AssemblyName>
+    <Version>0.7.0</Version>
+    <Product>HandDeck</Product>
+    <Company>HandDeck Open Source</Company>
+    <RootNamespace>HandDeck.App</RootNamespace>
+    <ApplicationIcon>Assets\handdeck.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Description>HandDeck – panel sterowania komputerem z telefonu (Wi-Fi / USB tethering)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HandDeck.Core\HandDeck.Core.csproj" />
+    <ProjectReference Include="..\HandDeck.Server\HandDeck.Server.csproj" />
+    <ProjectReference Include="..\HandDeck.Platform\HandDeck.Platform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\handdeck.ico" />
+  </ItemGroup>
+
+</Project>

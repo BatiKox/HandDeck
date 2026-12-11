@@ -1,0 +1,22 @@
+{
+  "description": "Wspólne wektory testowe dla implementacji Windows (C#) i Android (Kotlin). Dowód parowania = HMAC-SHA256(klucz=UTF8(kod bez myślników, wielkie litery), dane=UTF8(\"handdeck-pair-v1|<fp>|<nonce>|<deviceId>\")), hex małymi literami.",
+  "pairProof": {
+    "code": "ABCD-EFGH-JKLM-NPQR",
+    "fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "clientNonce": "nonce-12345678",
+    "deviceId": "device-12345678",
+    "proof": "ff1e1db5f63074de519b73bc01fd89cba3f9ff66ad83111cde79b4db3b47e26a"
+  },
+  "tokenHash": {
+    "token": "abc",
+    "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  "pairingUri": {
+    "uri": "handdeck://pair?v=1&id=srv-1&n=PC%20Biuro&a=192.168.1.10%2C192.168.42.20&p=47800&fp=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&c=ABCDEFGHJKLMNPQR",
+    "serverId": "srv-1",
+    "name": "PC Biuro",
+    "addresses": ["192.168.1.10", "192.168.42.20"],
+    "port": 47800,
+    "code": "ABCDEFGHJKLMNPQR"
+  }
+}

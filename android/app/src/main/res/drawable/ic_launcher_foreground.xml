@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Własna ikona HandDeck: ekran z gradientem i podstawka. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M30,32 L78,32 Q82,32 82,36 L82,62 Q82,66 78,66 L30,66 Q26,66 26,62 L26,36 Q26,32 30,32 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="26" android:startY="32"
+                android:endX="82" android:endY="66"
+                android:startColor="#FF00D6BE"
+                android:endColor="#FF3884FF" />
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFE6EEFA" android:pathData="M50,68 L58,68 L58,74 L50,74 Z" />
+    <path android:fillColor="#FFE6EEFA" android:pathData="M38,74 L70,74 L70,79 L38,79 Z" />
+</vector>
