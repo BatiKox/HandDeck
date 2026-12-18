@@ -68,7 +68,8 @@ Windows: samodzielny EXE (WinExe, bez konsoli), tray (również w ukrytych ikona
 | Język PL/EN (zasoby `values`, `values-pl`) | IMPLEMENTED | |
 
 ### 3.3 Etap 4 (Android – pulpit, v0.4.0)
-- **Pulpit widgetów:** siatka (4 kol. pion / 8 kol. poziom), strony, profile (Pełny, Gaming, Muzyka, Praca, Hardware Monitoring, Szafka nocna, własne), osobne układy pion/poziom, blokada edycji, eksport/import JSON.
+- **Pulpit widgetów:** siatka (4 kol. pion / 8 kol. poziom), strony, profile (Pełny, Gaming, Muzyka, Now Playing, Dashboard, Praca, Hardware Monitoring, Szafka nocna, własne), osobne układy pion/poziom, blokada edycji, eksport/import JSON.
+- **Profil Dashboard:** kompaktowy układ „pulpit PC” (zegar+pogoda, media, CPU/GPU/RAM, makra, głośność) – wzorowany na mockupie `docs/handdeck-dashboard-mockup.jpg`.
 - **Edytor:** przeciąganie z przyciąganiem do siatki, zmiana rozmiaru, dodawanie/usuwanie, strony, profile (z szablonów, nazwa, duplikat, usunięcie), kopiowanie układu z drugiej orientacji, opcje widgetu (sekundy/24 h, metryka wykresu, wydarzenia kalendarza, miasto pogody).
 - **Widgety (22 typy):** połączenie, makra, multimedia, głośność, mikser, urządzenia audio, CPU, GPU, RAM, dyski, sieć, bateria PC, wykres historii, zegar cyfrowy/analogowy, data, kalendarz (+wydarzenia z telefonu), budzik, stoper, minutnik, pogoda (Open-Meteo), aktywne okno.
 - **Personalizacja (Ustawienia → Wygląd):** motyw jasny/ciemny/AMOLED, akcent (paleta, HEX, z okładki albumu), tło (jednolite/gradient/zdjęcie), przezroczystość, szkło, czcionka systemowa, kształt, rozmiar elementów, częstotliwość statystyk, kopia układu JSON.

@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1800" viewBox="0 0 900 1800" font-family="'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <radialGradient id="studio" cx="50%" cy="35%" r="80%">
+      <stop offset="0%" stop-color="#172133"/>
+      <stop offset="100%" stop-color="#070A10"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101927"/>
+      <stop offset="45%" stop-color="#0B0F17"/>
+      <stop offset="100%" stop-color="#081019"/>
+    </linearGradient>
+    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#19D3C5"/>
+      <stop offset="48%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#19D3C5"/>
+      <stop offset="100%" stop-color="#3884FF"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <clipPath id="phoneClip">
+      <rect x="120" y="70" width="660" height="1660" rx="74"/>
+    </clipPath>
+  </defs>
+
+  <!-- studio background -->
+  <rect width="900" height="1800" fill="url(#studio)"/>
+
+  <!-- phone frame -->
+  <rect x="102" y="52" width="696" height="1696" rx="88" fill="#1B2433"/>
+  <rect x="108" y="58" width="684" height="1684" rx="82" fill="#05070B"/>
+  <rect x="120" y="70" width="660" height="1660" rx="74" fill="url(#screen)"/>
+
+  <g clip-path="url(#phoneClip)">
+    <!-- ambient glow -->
+    <ellipse cx="250" cy="250" rx="330" ry="260" fill="#19D3C5" opacity="0.07"/>
+    <ellipse cx="660" cy="660" rx="260" ry="300" fill="#3884FF" opacity="0.05"/>
+
+    <!-- status bar -->
+    <text x="170" y="112" fill="#E8EDF7" font-size="22" font-weight="600">09:41</text>
+    <g transform="translate(664 94)" fill="#E8EDF7">
+      <rect x="0" y="10" width="4" height="10" rx="1" opacity="0.55"/>
+      <rect x="7" y="7" width="4" height="13" rx="1" opacity="0.7"/>
+      <rect x="14" y="4" width="4" height="16" rx="1" opacity="0.9"/>
+      <rect x="21" y="1" width="4" height="19" rx="1"/>
+      <path d="M46 8c5-5 13-5 18 0l-3 3c-3-3-9-3-12 0z" opacity="0.9"/>
+      <path d="M50 12c2.5-2.5 7.5-2.5 10 0l-5 5z" opacity="0.9"/>
+      <rect x="76" y="4" width="26" height="13" rx="4" fill="none" stroke="#E8EDF7" stroke-width="2" opacity="0.8"/>
+      <rect x="80" y="8" width="17" height="5" rx="1.5"/>
+      <rect x="103" y="8" width="3" height="5" rx="1" opacity="0.7"/>
+    </g>
+
+    <!-- header -->
+    <g transform="translate(166 170)">
+      <rect width="112" height="48" rx="24" fill="#161D2E" stroke="#263049"/>
+      <circle cx="28" cy="24" r="8" fill="#3DDC97"/>
+      <path d="M50 19l7 7 7-7" fill="none" stroke="#E8EDF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="128" y="31" fill="#8C97B0" font-size="18">12 ms</text>
+    </g>
+    <g transform="translate(676 164)">
+      <circle cx="30" cy="30" r="29" fill="#161D2E" stroke="#263049"/>
+      <circle cx="30" cy="30" r="7" fill="none" stroke="#E8EDF7" stroke-width="3"/>
+      <path d="M30 12v7M30 41v7M12 30h7M41 30h7M17 17l5 5M38 38l5 5M43 17l-5 5M22 38l-5 5" stroke="#E8EDF7" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <!-- heading -->
+    <text x="170" y="285" fill="#E8EDF7" font-size="42" font-weight="700" letter-spacing="0.5">HandDeck</text>
+    <text x="170" y="318" fill="#8C97B0" font-size="20">Pulpit · profil Pełny</text>
+
+    <!-- Now playing card -->
+    <g filter="url(#shadow)">
+      <rect x="166" y="348" width="568" height="486" rx="30" fill="#161D2E" stroke="#263049"/>
+    </g>
+    <g transform="translate(198 380)">
+      <rect width="150" height="150" rx="22" fill="url(#art)"/>
+      <circle cx="108" cy="42" r="46" fill="#FFFFFF" opacity="0.12"/>
+      <circle cx="38" cy="122" r="58" fill="#FFFFFF" opacity="0.08"/>
+      <path d="M56 108V58l42-10v50" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+      <circle cx="48" cy="110" r="12" fill="#FFFFFF"/>
+      <circle cx="90" cy="100" r="12" fill="#FFFFFF"/>
+
+      <text x="178" y="40" fill="#8C97B0" font-size="17" font-weight="600" letter-spacing="1.4">TERAZ ODTWARZANE</text>
+      <text x="178" y="78" fill="#E8EDF7" font-size="27" font-weight="650">Midnight Drive</text>
+      <text x="178" y="108" fill="#8C97B0" font-size="21">Neon Waves</text>
+      <text x="178" y="144" fill="#19D3C5" font-size="17" font-weight="600">Spotify</text>
+
+      <!-- progress -->
+      <rect x="0" y="184" width="504" height="8" rx="4" fill="#263049"/>
+      <rect x="0" y="184" width="214" height="8" rx="4" fill="url(#accent)"/>
+      <circle cx="214" cy="188" r="10" fill="#E8EDF7"/>
+      <text x="0" y="222" fill="#8C97B0" font-size="16">02:14</text>
+      <text x="456" y="222" fill="#8C97B0" font-size="16">05:18</text>
+
+      <!-- transport controls -->
+      <g transform="translate(252 274)">
+        <path d="M0 0v34l26-17z" fill="#8C97B0" transform="translate(-120 -17)"/>
+        <rect x="-110" y="-17" width="4" height="34" rx="2" fill="#8C97B0"/>
+        <path d="M0 0v34l26-17z" fill="#8C97B0" transform="translate(94 -17)"/>
+        <rect x="132" y="-17" width="4" height="34" rx="2" fill="#8C97B0"/>
+        <circle cx="0" cy="0" r="42" fill="#19D3C5"/>
+        <rect x="-13" y="-17" width="9" height="34" rx="3" fill="#04201E"/>
+        <rect x="4" y="-17" width="9" height="34" rx="3" fill="#04201E"/>
+      </g>
+
+      <!-- volume -->
+      <g transform="translate(0 368)">
+        <path d="M2 12h8l10-9v34l-10-9H2z" fill="#8C97B0"/>
+        <path d="M28 12c5 5 5 17 0 22" fill="none" stroke="#8C97B0" stroke-width="3" stroke-linecap="round"/>
+        <rect x="58" y="14" width="380" height="8" rx="4" fill="#263049"/>
+        <rect x="58" y="14" width="274" height="8" rx="4" fill="url(#accent)"/>
+        <circle cx="332" cy="18" r="10" fill="#E8EDF7"/>
+        <text x="456" y="25" fill="#E8EDF7" font-size="17" font-weight="600">72%</text>
+      </g>
+    </g>
+
+    <!-- two-column widget cards -->
+    <g filter="url(#shadow)">
+      <rect x="166" y="866" width="274" height="184" rx="26" fill="#161D2E" stroke="#263049"/>
+      <rect x="460" y="866" width="274" height="184" rx="26" fill="#161D2E" stroke="#263049"/>
+    </g>
+    <!-- CPU -->
+    <g transform="translate(192 892)">
+      <text x="0" y="20" fill="#8C97B0" font-size="17" font-weight="600" letter-spacing="1">CPU</text>
+      <text x="0" y="76" fill="#E8EDF7" font-size="44" font-weight="700">34%</text>
+      <text x="110" y="74" fill="#8C97B0" font-size="16">Ryzen 7</text>
+      <rect x="0" y="108" width="218" height="8" rx="4" fill="#263049"/>
+      <rect x="0" y="108" width="74" height="8" rx="4" fill="#19D3C5"/>
+      <text x="0" y="146" fill="#8C97B0" font-size="15">16 wątków · 4,2 GHz</text>
+    </g>
+    <!-- GPU -->
+    <g transform="translate(486 892)">
+      <text x="0" y="20" fill="#8C97B0" font-size="17" font-weight="600" letter-spacing="1">GPU</text>
+      <text x="0" y="76" fill="#E8EDF7" font-size="44" font-weight="700">12%</text>
+      <text x="94" y="74" fill="#8C97B0" font-size="16">RX 6600</text>
+      <rect x="0" y="108" width="218" height="8" rx="4" fill="#263049"/>
+      <rect x="0" y="108" width="26" height="8" rx="4" fill="#3884FF"/>
+      <text x="0" y="146" fill="#8C97B0" font-size="15">48 °C · 2,1 GB VRAM</text>
+    </g>
+
+    <!-- RAM + connection -->
+    <g filter="url(#shadow)">
+      <rect x="166" y="1074" width="274" height="164" rx="26" fill="#161D2E" stroke="#263049"/>
+      <rect x="460" y="1074" width="274" height="164" rx="26" fill="#161D2E" stroke="#263049"/>
+    </g>
+    <g transform="translate(192 1100)">
+      <text x="0" y="20" fill="#8C97B0" font-size="17" font-weight="600" letter-spacing="1">RAM</text>
+      <text x="0" y="74" fill="#E8EDF7" font-size="42" font-weight="700">61%</text>
+      <rect x="0" y="98" width="218" height="8" rx="4" fill="#263049"/>
+      <rect x="0" y="98" width="133" height="8" rx="4" fill="#19D3C5"/>
+      <text x="0" y="132" fill="#8C97B0" font-size="15">19,5 / 32 GB</text>
+    </g>
+    <g transform="translate(486 1100)">
+      <text x="0" y="20" fill="#8C97B0" font-size="17" font-weight="600" letter-spacing="1">POŁĄCZENIE</text>
+      <circle cx="12" cy="62" r="7" fill="#3DDC97"/>
+      <text x="30" y="69" fill="#E8EDF7" font-size="23" font-weight="650">Połączono</text>
+      <text x="0" y="104" fill="#8C97B0" font-size="16">Wi‑Fi · TLS · 12 ms</text>
+      <text x="0" y="132" fill="#19D3C5" font-size="15" font-weight="600">DESKTOP‑PC</text>
+    </g>
+
+    <!-- macros card -->
+    <g filter="url(#shadow)">
+      <rect x="166" y="1262" width="568" height="184" rx="26" fill="#161D2E" stroke="#263049"/>
+    </g>
+    <text x="192" y="1306" fill="#E8EDF7" font-size="22" font-weight="650">Makra</text>
+    <text x="688" y="1306" fill="#19D3C5" font-size="16" font-weight="600" text-anchor="end">Edytuj</text>
+    <g transform="translate(192 1330)">
+      <g>
+        <rect width="118" height="86" rx="18" fill="#121826" stroke="#263049"/>
+        <path d="M42 48V28l22-5v20" fill="none" stroke="#19D3C5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="38" cy="49" r="6" fill="#19D3C5"/><circle cx="60" cy="44" r="6" fill="#19D3C5"/>
+        <text x="59" y="76" fill="#8C97B0" font-size="14" text-anchor="middle">Muzyka</text>
+      </g>
+      <g transform="translate(132 0)">
+        <rect width="118" height="86" rx="18" fill="#121826" stroke="#263049"/>
+        <path d="M35 32h48v26H35z" fill="none" stroke="#3884FF" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M52 32V24h14v8" fill="none" stroke="#3884FF" stroke-width="3.5" stroke-linejoin="round"/>
+        <text x="59" y="76" fill="#8C97B0" font-size="14" text-anchor="middle">Folder</text>
+      </g>
+      <g transform="translate(264 0)">
+        <rect width="118" height="86" rx="18" fill="#121826" stroke="#263049"/>
+        <circle cx="59" cy="43" r="18" fill="none" stroke="#FFB84D" stroke-width="3.5"/>
+        <path d="M49 43h20M59 33v20" stroke="#FFB84D" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="59" y="76" fill="#8C97B0" font-size="14" text-anchor="middle">Strona</text>
+      </g>
+      <g transform="translate(396 0)">
+        <rect width="118" height="86" rx="18" fill="#121826" stroke="#263049"/>
+        <rect x="42" y="28" width="34" height="26" rx="4" fill="none" stroke="#FF5C6C" stroke-width="3.5"/>
+        <path d="M59 36v12M53 42h12" stroke="#FF5C6C" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="59" y="76" fill="#8C97B0" font-size="14" text-anchor="middle">Zrzut</text>
+      </g>
+    </g>
+
+    <!-- bottom navigation hint -->
+    <rect x="330" y="1666" width="240" height="10" rx="5" fill="#E8EDF7" opacity="0.2"/>
+  </g>
+
+  <!-- screen reflection -->
+  <path d="M120 70h660v1660H120z" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="2"/>
+</svg>

@@ -2,7 +2,7 @@
 
 Zamień telefon lub tablet z Androidem w panel sterowania komputerem z Windows — przez **Wi‑Fi** albo **kabel USB (tethering)**. Bez konta, reklam, subskrypcji i serwerów w chmurze. Komunikacja jest lokalna i szyfrowana (HTTPS/WSS, TLS z przypiętym certyfikatem).
 
-**Wersja:** 0.7.0 · **Licencja:** [Apache License 2.0](LICENSE)
+**Wersja:** 0.7.1 · **Licencja:** [Apache License 2.0](LICENSE)
 
 | | |
 |---|---|

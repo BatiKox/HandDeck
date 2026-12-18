@@ -2,6 +2,12 @@
 
 Format: Semantic Versioning (MAJOR.MINOR.PATCH). Wpisy nie są usuwane.
 
+## [0.7.1] – 2026-12-18 – profil Dashboard
+
+### Dodano
+- Szablon profilu **Dashboard**: zegar + pogoda, media, CPU/GPU/RAM, makra i głośność (układ jak mockup `docs/handdeck-dashboard-mockup.jpg`).
+- `versionName` 0.7.1 (`versionCode` 19).
+
 ## [0.7.0] – 2026-12-11 – zmiana nazwy na HandDeck
 
 ### Zmieniono

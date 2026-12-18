@@ -104,7 +104,7 @@ class ConfigTest {
     @Test
     fun defaultConfigContainsAllCurrentCards_andTemplates() {
         val cfg = DashProfiles.defaultConfig()
-        assertEquals(setOf("Pełny", "Gaming", "Music", "Now Playing", "Productivity", "Hardware Monitoring", "Nightstand"), cfg.profiles.map { it.name }.toSet())
+        assertEquals(setOf("Pełny", "Gaming", "Music", "Now Playing", "Dashboard", "Productivity", "Hardware Monitoring", "Nightstand"), cfg.profiles.map { it.name }.toSet())
         val full = cfg.profiles.first { it.name == "Pełny" }.portrait.pages.flatMap { it.widgets }.map { it.type }.toSet()
         // wszystkie karty dotychczasowego Dashboardu muszą być w profilu „Pełny”
         assertTrue(full.containsAll(listOf("connection", "macros", "media", "volume", "mixer", "audio_devices", "cpu", "gpu", "ram", "disks", "network", "battery")))
@@ -193,8 +193,8 @@ class ConfigTest {
 
     @Test
     fun loadFallsBackToDefaultsOnCorruption() {
-        assertEquals(7, ConfigIO.load("{ złamany").profiles.size)
-        assertEquals(7, ConfigIO.load(null).profiles.size)
+        assertEquals(8, ConfigIO.load("{ złamany").profiles.size)
+        assertEquals(8, ConfigIO.load(null).profiles.size)
     }
 }
 

@@ -5,6 +5,11 @@ Aktualizowany po każdym etapie. Statusy: IMPLEMENTED, TESTED, IN_PROGRESS, PLAN
 ## Stan ogólny
 **Etap 1 – MVP: zakończony (v0.1.1). Na telefonie potwierdzone ręcznie (Wi-Fi): parowanie, połączenie, Dashboard oraz działanie w zasobniku po zamknięciu okna (X). Do przetestowania później: USB tethering i przełączanie trybu Automatycznego** (instrukcja: `docs/TESTING.md`). Etap 2–3 zakończone, etap 4 zakończony i potwierdzony przez użytkownika (v0.4.0), etap 5 zakończony i potwierdzony przez użytkownika (v0.5.0). Do sprawdzenia później: USB tethering na realnym telefonie.
 
+## Profil Dashboard (v0.7.1)
+| Funkcja | Status |
+|---|---|
+| Szablon Dashboard (mockup pulpitu PC) | IMPLEMENTED |
+
 ## Rebrand HandDeck (v0.7.0)
 | Funkcja | Status |
 |---|---|

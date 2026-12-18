@@ -423,7 +423,60 @@ object DashProfiles {
         ),
     )
 
-    fun templates(): List<DashProfile> = listOf(full(), gaming(), music(), nowPlaying(), productivity(), hardware(), nightstand())
+    /**
+     * Kompaktowy „pulpit PC” jak w mockupie: zegar+pogoda, media, CPU/GPU/RAM w rzędzie (poziom),
+     * makra i głośność na dole. Status połączenia = kropka w motywie (connectionStyle=indicator).
+     */
+    fun dashboard(): DashProfile {
+        val mediaOpts = mapOf(
+            "show_album" to "false",
+            "show_source" to "false",
+            "show_seek" to "false",
+        )
+        val cpuOpts = mapOf(
+            "show_cores" to "false",
+            "show_clock" to "false",
+            "show_power" to "false",
+            "show_name" to "true",
+            "show_bar" to "true",
+        )
+        val gpuOpts = mapOf(
+            "show_fan" to "false",
+            "show_clock" to "false",
+            "show_vram" to "false",
+            "show_power" to "false",
+            "show_bar" to "true",
+        )
+        val ramOpts = mapOf("layout" to "hero", "show_uptime" to "false", "show_bar" to "true")
+        val volOpts = mapOf("layout" to "minimal", "show_device" to "false")
+        return profile(
+            "Dashboard",
+            "Pulpit" to listOf(
+                w("clock_digital", 0, 0, 2, 2, mapOf("seconds" to "false", "h24" to "true")),
+                w("weather", 2, 0, 2, 2),
+                w("media", 0, 2, 4, 3, mediaOpts),
+                w("cpu", 0, 5, 2, 3, cpuOpts),
+                w("gpu", 2, 5, 2, 3, gpuOpts),
+                w("ram", 0, 8, 4, 2, ramOpts),
+                w("macros", 0, 10, 4, 3),
+                w("volume", 0, 13, 4, 2, volOpts),
+            ),
+            landscapePages = listOf(
+                "Pulpit" to listOf(
+                    w("clock_digital", 0, 0, 2, 2, mapOf("seconds" to "false", "h24" to "true")),
+                    w("weather", 2, 0, 3, 2),
+                    w("media", 0, 2, 8, 3, mediaOpts),
+                    w("cpu", 0, 5, 3, 3, cpuOpts),
+                    w("gpu", 3, 5, 3, 3, gpuOpts),
+                    w("ram", 6, 5, 2, 3, ramOpts),
+                    w("macros", 0, 8, 5, 3),
+                    w("volume", 5, 8, 3, 2, volOpts),
+                ),
+            ),
+        )
+    }
+
+    fun templates(): List<DashProfile> = listOf(full(), gaming(), music(), nowPlaying(), dashboard(), productivity(), hardware(), nightstand())
 
     fun empty(name: String) = DashProfile(name = name)
 
