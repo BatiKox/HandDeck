@@ -11,6 +11,10 @@ Wymagania dla **programisty** (użytkownik końcowy nie potrzebuje żadnego z ni
 
 Zmienne środowiskowe: `ANDROID_HOME=E:\Android\sdk` (ustawiona na poziomie użytkownika). Android Studio nie jest potrzebne.
 
+## Wersjonowanie
+
+Dla 0.8.0 wersje w windows/Directory.Build.props, HandDeck.App.csproj, installer/HandDeck.iss i android/app/build.gradle.kts są zgodne. Android ma versionCode 23. Przy wydaniu sprawdź również README, DESC, CHANGELOG i PROGRESS. Przed podmianą EXE zamknij działającą kopię przez menu zasobnika.
+
 ## Windows
 
 ```powershell

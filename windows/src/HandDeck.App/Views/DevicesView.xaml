@@ -4,15 +4,20 @@
              xmlns:loc="clr-namespace:HandDeck.App.Localization">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,24,28,12">
-            <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.devices}"/>
-
-            <Border Style="{StaticResource Card}">
+            <DockPanel Margin="0,0,0,18">
+                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{loc:T ui.add}" Command="{Binding OpenPairingCommand}"
+                        Visibility="{Binding PairingVisible, Converter={StaticResource InvBoolToVis}}"/>
+                <Button DockPanel.Dock="Right" Content="{loc:T ui.cancel}" Command="{Binding ClosePairingCommand}"
+                        Visibility="{Binding PairingVisible, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.devices}" Margin="0"/>
+            </DockPanel>
+            <Border Style="{StaticResource Card}" Visibility="{Binding PairingVisible, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Background="White" CornerRadius="10" Padding="10" Width="260" Height="260" VerticalAlignment="Top">
+                    <Border Background="White" CornerRadius="10" Padding="10" Width="232" Height="232" VerticalAlignment="Top">
                         <Grid>
                             <Image Source="{Binding QrImage}" RenderOptions.BitmapScalingMode="NearestNeighbor"
                                    Visibility="{Binding HasOffer, Converter={StaticResource BoolToVis}}"/>
@@ -22,7 +27,7 @@
                         <TextBlock Style="{StaticResource H2}" Text="{loc:T dev.qr}"/>
                         <TextBlock Style="{StaticResource Sub}" Text="{loc:T dev.scanhint}"/>
                         <TextBlock Style="{StaticResource Sub}" Text="{loc:T dev.code}" Margin="0,16,0,2"/>
-                        <TextBlock Style="{StaticResource Big}" Text="{Binding CodeText}" FontFamily="Consolas"/>
+                        <TextBlock Style="{StaticResource Big}" FontSize="21" Text="{Binding CodeText}" FontFamily="Consolas"/>
                         <TextBlock Style="{StaticResource Sub}" Text="{Binding CountdownText}" Margin="0,4,0,12"/>
                         <TextBlock Style="{StaticResource Sub}" Text="{loc:T dev.addresshint}"/>
                         <TextBlock Style="{StaticResource Body}" Text="{Binding AddressesText}" FontFamily="Consolas" Margin="0,2,0,14"/>
@@ -34,38 +39,58 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource H2}" Text="{loc:T dev.paired}"/>
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T dev.nopaired}"
-                               Visibility="{Binding NoDevices, Converter={StaticResource BoolToVis}}"/>
+                    <DockPanel Visibility="{Binding NoDevices, Converter={StaticResource BoolToVis}}" Margin="0,14">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8EA;" FontSize="48" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="4,0,20,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Body}" Text="{loc:T dev.nopaired}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T ui.guide}" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
                     <ItemsControl ItemsSource="{Binding Devices}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,10">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Style="{StaticResource Body}" Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"/>
-                                            <TextBlock Style="{StaticResource Sub}" Text="{Binding LastSeen}"/>
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <Border Style="{StaticResource Card}" Margin="0,8" Background="{DynamicResource RailBrush}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,14">
+                                            <Button DockPanel.Dock="Right" Content="{loc:T dev.revoke}" VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                            <Border Width="46" Height="76" CornerRadius="8" BorderThickness="3" BorderBrush="{DynamicResource SubTextBrush}" Margin="0,0,20,0">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint=".8,1">
+                                                        <GradientStop Color="#44DFFF"/><GradientStop Color="#215CE0" Offset=".55"/><GradientStop Color="#10245C" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Ellipse Width="5" Height="5" Fill="Black" VerticalAlignment="Top" Margin="0,3"/>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource H2}" Text="{Binding Name}"/>
+                                                <DockPanel>
+                                                    <Ellipse Width="10" Height="10" Margin="0,0,8,0" Fill="{DynamicResource OkBrush}" Visibility="{Binding Online, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Style="{StaticResource Body}" Text="{Binding LastSeen}"/>
+                                                </DockPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Expander Header="{loc:T ui.perms}">
+                                            <WrapPanel Margin="0,10">
                                             <CheckBox Content="{loc:T dev.perm.volume}" IsChecked="{Binding Volume, Mode=TwoWay}" Margin="0,0,14,0"/>
                                             <CheckBox Content="{loc:T dev.perm.media}" IsChecked="{Binding Media, Mode=TwoWay}" Margin="0,0,14,0"/>
                                             <CheckBox Content="{loc:T dev.perm.monitor}" IsChecked="{Binding Monitor, Mode=TwoWay}" Margin="0,0,14,0"/>
                                             <CheckBox Content="{loc:T dev.perm.audio}" IsChecked="{Binding AudioDevices, Mode=TwoWay}" Margin="0,0,14,0"/>
                                             <CheckBox Content="{loc:T dev.perm.macros}" IsChecked="{Binding Macros, Mode=TwoWay}"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="2" Content="{loc:T dev.revoke}" VerticalAlignment="Center"
-                                                Command="{Binding DataContext.RevokeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}"/>
-                                    </Grid>
+                                            </WrapPanel>
+                                        </Expander>
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{loc:T set.network}" Command="{Binding DataContext.ShowSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <TextBlock Style="{StaticResource Body}" Text="{loc:T ui.help}" VerticalAlignment="Center"/>
+                </DockPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

@@ -20,9 +20,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -260,13 +260,21 @@ fun WidgetDashboardScreen(
             }
         },
     ) { padding ->
+        // safeDrawing: przy ukrytych paskach statusBars bywa 0, cutout zostaje
+        val density = LocalDensity.current
+        val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
+        val barCollapsed = !showChrome || (useScrollHide && appBarState.collapsedFraction > 0.85f)
+
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .then(if (!showChrome) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier),
+                .padding(padding),
         ) {
             Column(Modifier.fillMaxSize()) {
+                if (!barCollapsed && !showChrome) {
+                    Spacer(Modifier.height(safeTop))
+                }
+
                 if (editing) {
                     Text(
                         stringResource(if (landscape) R.string.editing_landscape else R.string.editing_portrait),
@@ -284,6 +292,27 @@ fun WidgetDashboardScreen(
                         page = page, cols = cols, editing = editing, profile = profile, landscape = landscape,
                         vm = vm, cfg = cfg, onRepair = onRepair,
                         boardScale = theme.boardScale,
+                        // quick chrome w scrollu strony – znika przy przewijaniu w dół
+                        scrollHeader = if (barCollapsed) {
+                            {
+                                CollapsedQuickChrome(
+                                    safeTop = safeTop,
+                                    landscape = landscape,
+                                    useIndicator = useIndicator,
+                                    status = status,
+                                    onShowBar = {
+                                        if (hideMode == "always") peekBar = true
+                                        else {
+                                            appBarState.heightOffset = 0f
+                                            appBarState.contentOffset = 0f
+                                        }
+                                    },
+                                    onPlayer = onPlayer,
+                                    onProfiles = { showProfiles = true },
+                                    onAppearance = onAppearance,
+                                )
+                            }
+                        } else null,
                         onOptions = { id ->
                             optionsCtx = OptionsCtx(id, profile.id, landscape, page.id)
                         },
@@ -292,57 +321,6 @@ fun WidgetDashboardScreen(
                 }
                 if (pages.size > 1 || editing) {
                     PageDots(pages, pager.currentPage, editing, onSelect = { scope.launch { pager.animateScrollToPage(it) } })
-                }
-            }
-
-            val barCollapsed = !showChrome || (useScrollHide && appBarState.collapsedFraction > 0.85f)
-            if (barCollapsed) {
-                Row(
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .clickable {
-                            if (hideMode == "always") peekBar = true
-                            else {
-                                appBarState.heightOffset = 0f
-                                appBarState.contentOffset = 0f
-                            }
-                        }
-                        .padding(top = 4.dp)
-                        .background(DockColors.Surface.copy(alpha = 0.75f), MaterialTheme.shapes.small)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (useIndicator) ConnectionDot(connectionColor(status))
-                    Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.show_top_bar), tint = DockColors.SubText, modifier = Modifier.size(18.dp))
-                }
-                // szybki dostęp: profile + wygląd, gdy pasek menu jest schowany
-                Row(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(top = if (landscape) 6.dp else 2.dp, end = if (landscape) 10.dp else 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    IconButton(
-                        onClick = onPlayer,
-                        modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
-                    ) {
-                        Icon(Icons.Filled.MusicNote, stringResource(R.string.player_only), tint = DockColors.Text, modifier = Modifier.size(22.dp))
-                    }
-                    IconButton(
-                        onClick = { showProfiles = true },
-                        modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
-                    ) {
-                        Icon(Icons.Filled.Dashboard, stringResource(R.string.profiles), tint = DockColors.Text, modifier = Modifier.size(22.dp))
-                    }
-                    IconButton(
-                        onClick = onAppearance,
-                        modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
-                    ) {
-                        Icon(Icons.Filled.Settings, stringResource(R.string.appearance), tint = DockColors.Text, modifier = Modifier.size(22.dp))
-                    }
                 }
             }
 
@@ -406,6 +384,64 @@ private fun PageDots(pages: List<DashPage>, current: Int, editing: Boolean, onSe
 
 // ------------------------------------------------------------------ siatka
 
+/** Chip „pokaż pasek” + player / profile / wygląd – scrolluje się z siatką. */
+@Composable
+private fun CollapsedQuickChrome(
+    safeTop: Dp,
+    landscape: Boolean,
+    useIndicator: Boolean,
+    status: ConnectionStatus,
+    onShowBar: () -> Unit,
+    onPlayer: () -> Unit,
+    onProfiles: () -> Unit,
+    onAppearance: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = safeTop),
+    ) {
+        Row(
+            Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 4.dp)
+                .clickable(onClick = onShowBar)
+                .background(DockColors.Surface.copy(alpha = 0.75f), MaterialTheme.shapes.small)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (useIndicator) ConnectionDot(connectionColor(status))
+            Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.show_top_bar), tint = DockColors.SubText, modifier = Modifier.size(18.dp))
+        }
+        Row(
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = if (landscape) 6.dp else 4.dp, end = if (landscape) 10.dp else 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            IconButton(
+                onClick = onPlayer,
+                modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
+            ) {
+                Icon(Icons.Filled.MusicNote, stringResource(R.string.player_only), tint = DockColors.Text, modifier = Modifier.size(22.dp))
+            }
+            IconButton(
+                onClick = onProfiles,
+                modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
+            ) {
+                Icon(Icons.Filled.Dashboard, stringResource(R.string.profiles), tint = DockColors.Text, modifier = Modifier.size(22.dp))
+            }
+            IconButton(
+                onClick = onAppearance,
+                modifier = Modifier.size(40.dp).background(DockColors.Surface.copy(alpha = 0.8f), CircleShape),
+            ) {
+                Icon(Icons.Filled.Settings, stringResource(R.string.appearance), tint = DockColors.Text, modifier = Modifier.size(22.dp))
+            }
+        }
+    }
+}
+
 @Composable
 internal fun GridPage(
     page: DashPage,
@@ -419,6 +455,7 @@ internal fun GridPage(
     onOptions: (String) -> Unit,
     onEditRequest: () -> Unit = {},
     boardScale: Float = 1f,
+    scrollHeader: (@Composable () -> Unit)? = null,
 ) {
     var preview by remember { mutableStateOf<Preview?>(null) }
     val gap = LocalUiMetrics.current.gap
@@ -430,7 +467,8 @@ internal fun GridPage(
         val gridWidth = PAD * 2 + cell * cols + gap * (cols - 1)
         val originX = ((maxWidth - gridWidth) / 2).coerceAtLeast(0.dp)
         val rows = max(GridEngine.heightInCells(page.widgets) + if (editing) 2 else 0, 2)
-        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            scrollHeader?.invoke()
             Box(Modifier.fillMaxWidth().height(PAD * 2 + step * rows)) {
                 if (page.widgets.isEmpty()) {
                     Text(stringResource(R.string.empty_page), Modifier.align(Alignment.Center).padding(24.dp), color = DockColors.SubText)

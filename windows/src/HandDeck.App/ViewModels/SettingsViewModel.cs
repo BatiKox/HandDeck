@@ -12,6 +12,7 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly AppHost _host;
     private bool _loading = true;
+    [ObservableProperty] private bool _networkExpanded;
 
     public SettingsViewModel(AppHost host)
     {
@@ -21,7 +22,7 @@ public partial class SettingsViewModel : ObservableObject
         s.AutoStart = _autoStart;
         _startHidden = s.StartHidden;
         _closeToTray = s.CloseBehavior == "hide";
-        _themeDark = s.Theme == "dark";
+        _accentIndex = s.AccentIndex;
         _langAuto = s.Language == "auto";
         _langPl = s.Language == "pl";
         _langEn = s.Language == "en";
@@ -40,7 +41,15 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _autoStart;
     [ObservableProperty] private bool _startHidden;
     [ObservableProperty] private bool _closeToTray;
-    [ObservableProperty] private bool _themeDark;
+    [ObservableProperty] private int _accentIndex;
+    public string[] Accents => App.Accents;
+    partial void OnAccentIndexChanged(int value)
+    {
+        if (_loading || value < 0 || value >= Accents.Length) return;
+        _host.Settings.AccentIndex = value;
+        App.ApplyTheme(_host.Settings.Theme);
+        Save();
+    }
     [ObservableProperty] private bool _langAuto;
     [ObservableProperty] private bool _langPl;
     [ObservableProperty] private bool _langEn;
@@ -60,11 +69,9 @@ public partial class SettingsViewModel : ObservableObject
         set => CloseToTray = !value;
     }
 
-    public bool ThemeLight
-    {
-        get => !ThemeDark;
-        set => ThemeDark = !value;
-    }
+    public bool ThemeLight { get => _host.Settings.Theme == "light"; set { if (value) SetTheme("light"); } }
+    public bool ThemeDark { get => _host.Settings.Theme == "dark"; set { if (value) SetTheme("dark"); } }
+    public bool ThemeSystem { get => _host.Settings.Theme == "system"; set { if (value) SetTheme("system"); } }
 
     public bool Interval500 { get => Interval == 500; set { if (value) Interval = 500; } }
     public bool Interval1000 { get => Interval == 1000; set { if (value) Interval = 1000; } }
@@ -95,12 +102,14 @@ public partial class SettingsViewModel : ObservableObject
         if (!_loading) { _host.Settings.CloseBehavior = value ? "hide" : "exit"; Save(); }
     }
 
-    partial void OnThemeDarkChanged(bool value)
+    private void SetTheme(string theme)
     {
+        if (_loading || _host.Settings.Theme == theme) return;
+        _host.Settings.Theme = theme;
+        App.ApplyTheme(theme);
         OnPropertyChanged(nameof(ThemeLight));
-        if (_loading) return;
-        _host.Settings.Theme = value ? "dark" : "light";
-        App.ApplyTheme(_host.Settings.Theme);
+        OnPropertyChanged(nameof(ThemeDark));
+        OnPropertyChanged(nameof(ThemeSystem));
         Save();
     }
 

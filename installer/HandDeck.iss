@@ -3,7 +3,7 @@
 ; autostart włącza się w Ustawieniach aplikacji (wpis per użytkownik – instalator działa jako administrator, więc go nie zapisuje).
 #define AppName "HandDeck"
 #ifndef AppVersion
-  #define AppVersion "0.7.0"
+  #define AppVersion "0.8.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\artifacts\publish"

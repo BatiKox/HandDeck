@@ -15,48 +15,94 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.macros}"/>
-
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14">
-            <StackPanel>
-                <CheckBox Content="{loc:T macro.enabled}" IsChecked="{Binding MacrosEnabled, Mode=TwoWay}"/>
-                <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.info}" Margin="0,6,0,0"/>
-            </StackPanel>
-        </Border>
-
+        <DockPanel Margin="0,0,0,12">
+            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Content="{loc:T ui.macros}" ToolTip="{loc:T macro.enabled}" IsChecked="{Binding MacrosEnabled, Mode=TwoWay}"/>
+            <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.macros}" Margin="0"/>
+        </DockPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,14" Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}">
+            <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{loc:T macro.addprofile}" Command="{Binding AddProfileCommand}" Margin="10,0,0,0"/>
+            <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" DisplayMemberPath="Name" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Profile" Padding="16,8" Margin="0,0,6,0" CornerRadius="8" BorderThickness="1"
+                                            BorderBrush="{DynamicResource CardBorderBrush}" Background="{DynamicResource CardBrush}" Cursor="Hand">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Profile" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Profile" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Profile" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </DockPanel>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="320"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="0.97*"/>
+                <ColumnDefinition Width="1.03*"/>
             </Grid.ColumnDefinitions>
-
-            <!-- profile i elementy -->
-            <Border Style="{StaticResource Card}" Margin="0,0,14,0">
+            <Border Style="{StaticResource Card}" Margin="0,0,14,14" Padding="12">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.profile}"/>
-                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,0,0,8"/>
-                        <TextBox Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,0,0,8"
-                                 IsEnabled="{Binding HasProfile}"/>
-                        <WrapPanel Margin="0,0,0,12">
-                            <Button Content="{loc:T macro.addprofile}" Command="{Binding AddProfileCommand}" Margin="0,0,8,0"/>
-                            <Button Content="{loc:T macro.deleteprofile}" Command="{Binding DeleteProfileCommand}" IsEnabled="{Binding HasProfile}"/>
-                        </WrapPanel>
+                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.profile}"/>
+                        <DockPanel Margin="0,5,0,12">
+                            <Button DockPanel.Dock="Right" Content="{loc:T macro.deleteprofile}" Command="{Binding DeleteProfileCommand}" Margin="6,0,0,0"/>
+                            <TextBox Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"/>
+                        </DockPanel>
                     </StackPanel>
-                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasProfile, Converter={StaticResource InvBoolToVis}}" Margin="10,36">
+                        <TextBlock Style="{StaticResource H2}" Text="{loc:T ui.first}" TextWrapping="Wrap"/>
+                        <Button Style="{StaticResource AccentButton}" Content="{loc:T macro.addprofile}" Command="{Binding AddProfileCommand}" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                    <WrapPanel DockPanel.Dock="Bottom" Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
                         <Button Content="{loc:T macro.addbutton}" Command="{Binding AddButtonCommand}" IsEnabled="{Binding HasProfile}" Margin="0,0,6,6"/>
                         <Button Content="{loc:T macro.addfolder}" Command="{Binding AddFolderCommand}" IsEnabled="{Binding HasProfile}" Margin="0,0,6,6"/>
                         <Button Content="▲" Command="{Binding MoveNodeCommand}" CommandParameter="up" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
                         <Button Content="▼" Command="{Binding MoveNodeCommand}" CommandParameter="down" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
                         <Button Content="{loc:T macro.delete}" Command="{Binding DeleteNodeCommand}" IsEnabled="{Binding HasSelection}" Margin="0,0,6,6"/>
                     </WrapPanel>
-                    <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Background="Transparent" BorderThickness="0" MinHeight="160">
+                    <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Tile" CornerRadius="14" Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="2" Margin="4" Padding="4,12" Cursor="Hand">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Margin="{Binding IndentWidth, StringFormat='{}{0},0,0,0'}">
-                                    <Border Width="14" Height="14" CornerRadius="4" Margin="0,0,8,0" VerticalAlignment="Center"
-                                            Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
-                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+                                <StackPanel ToolTip="{Binding Title}">
+                                    <Grid Width="44" Height="44">
+                                        <Border Background="{Binding Color, Converter={StaticResource HexToBrush}}" CornerRadius="12">
+                                            <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Foreground="#0B1020" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Image Source="{Binding Image}"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Title}" TextAlignment="Center" FontWeight="SemiBold" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding ParentName}" Style="{StaticResource Sub}" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -68,7 +114,10 @@
             <Border Grid.Column="1" Style="{StaticResource Card}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid>
-                        <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.select}" Visibility="{Binding HasSelection, Converter={StaticResource InvBoolToVis}}"/>
+                        <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource InvBoolToVis}}">
+                            <TextBlock Style="{StaticResource H2}" Text="{loc:T macro.select}" TextWrapping="Wrap" Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.info}"/>
+                        </StackPanel>
 
                         <!-- folder -->
                         <StackPanel DataContext="{Binding SelectedFolder}" Visibility="{Binding DataContext.HasFolder, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
@@ -76,11 +125,11 @@
                             <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.name}"/>
                             <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,2,0,10"/>
                             <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.color}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                            <StackPanel Margin="0,2,0,10">
                                 <Border Width="24" Height="24" CornerRadius="6" Margin="0,0,8,0" Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
-                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" MaxLength="7"/>
+                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" MaxLength="7"/>
                                 <ItemsControl ItemsSource="{x:Static vm:MacrosViewModel.Palette}" Margin="10,0,0,0">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Button Width="24" Height="24" Margin="0,0,5,0" Padding="0" BorderThickness="0" Cursor="Hand"
@@ -104,11 +153,11 @@
                             <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" Margin="0,2,0,10"/>
 
                             <TextBlock Style="{StaticResource Sub}" Text="{loc:T macro.color}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                            <StackPanel Margin="0,2,0,10">
                                 <Border Width="24" Height="24" CornerRadius="6" Margin="0,0,8,0" Background="{Binding Color, Converter={StaticResource HexToBrush}}"/>
-                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" MaxLength="7"/>
+                                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" Width="100" HorizontalAlignment="Left" MaxLength="7"/>
                                 <ItemsControl ItemsSource="{x:Static vm:MacrosViewModel.Palette}" Margin="10,0,0,0">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Button Width="24" Height="24" Margin="0,0,5,0" Padding="0" BorderThickness="0" Cursor="Hand"
@@ -149,7 +198,7 @@
                             <WrapPanel Margin="0,8,0,10">
                                 <ComboBox ItemsSource="{Binding DataContext.ActionTypes, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           SelectedItem="{Binding DataContext.NewActionType, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
-                                          DisplayMemberPath="Label" Width="220" Margin="0,0,8,0"/>
+                                          DisplayMemberPath="Label" Width="200" Margin="0,0,8,0"/>
                                 <Button Content="{loc:T macro.addaction}" Command="{Binding DataContext.AddActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,8,0"/>
                                 <Button Content="▲" Command="{Binding DataContext.MoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="up" Margin="0,0,6,0"/>
                                 <Button Content="▼" Command="{Binding DataContext.MoveActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="down" Margin="0,0,6,0"/>
@@ -229,8 +278,12 @@
                             </StackPanel>
 
                             <TextBlock Style="{StaticResource Sub}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ValidationText}" Margin="0,4,0,6"/>
-                            <Button Style="{StaticResource AccentButton}" Content="{loc:T macro.test}" HorizontalAlignment="Left"
-                                    Command="{Binding DataContext.TestButtonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <WrapPanel>
+                                <Button Content="{loc:T macro.test}" Margin="0,0,10,0"
+                                        Command="{Binding DataContext.TestButtonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                <Button Style="{StaticResource AccentButton}" Content="{loc:T ui.save}"
+                                        Command="{Binding DataContext.SaveNowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>

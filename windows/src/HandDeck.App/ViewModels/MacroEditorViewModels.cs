@@ -352,10 +352,64 @@ public partial class FolderViewModel : ObservableObject
     }
 }
 
-/// <summary>Wiersz listy elementów profilu (przycisk lub folder, z wcięciem dla przycisków w folderze).</summary>
-public sealed record NodeItem(object Model, string Title, string Color, int Indent, bool IsFolder)
+/// <summary>Kafelek przycisku lub folderu wraz z nazwą folderu nadrzędnego.</summary>
+public sealed class NodeItem : ObservableObject
 {
-    public double IndentWidth => Indent * 22;
+    private readonly Func<string, byte[]?> _readIcon;
+    private string? _iconId;
+    public object Model { get; }
+    private readonly MacroFolder? _parent;
+    public string? ParentName => _parent?.Name;
+    public string Title => Model is MacroButton b ? b.Name : ((MacroFolder)Model).Name;
+    public string Color => Model is MacroButton b ? b.Color : ((MacroFolder)Model).Color;
+    public string Glyph => (Model is MacroButton b ? b.IconKey : ((MacroFolder)Model).IconKey) switch
+    {
+        "launch" => "\uE8A7", "folder" => "\uE8B7", "web" => "\uE774", "keyboard" => "\uE765",
+        "lock" => "\uE72E", "logout" => "\uE8AC", "sleep" => "\uE708", "power" => "\uE7E8",
+        "restart" => "\uE777", "desktop" => "\uE7F4", "screenshot" => "\uE722", "music" => "\uE8D6",
+        "play" => "\uE768", "game" => "\uE7FC", "code" => "\uE943", "mail" => "\uE715",
+        "chat" => "\uE8BD", "video" => "\uE714", "settings" => "\uE713", "home" => "\uE80F",
+        "work" => "\uE821", "download" => "\uE896", "calendar" => "\uE787", _ => "\uE734"
+    };
+    public System.Windows.Media.Imaging.BitmapImage? Image { get; private set; }
+
+    public NodeItem(object model, Func<string, byte[]?> readIcon, MacroFolder? parent = null)
+    {
+        Model = model;
+        _readIcon = readIcon;
+        _parent = parent;
+        Refresh();
+    }
+
+    public void Refresh()
+    {
+        var id = (Model as MacroButton)?.CustomIconId;
+        if (_iconId != id)
+        {
+            _iconId = id;
+            Image = null;
+            try
+            {
+                if (id != null && _readIcon(id) is { } bytes)
+                {
+                    using var stream = new System.IO.MemoryStream(bytes);
+                    var icon = new System.Windows.Media.Imaging.BitmapImage();
+                    icon.BeginInit();
+                    icon.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    icon.DecodePixelWidth = 72;
+                    icon.StreamSource = stream;
+                    icon.EndInit();
+                    icon.Freeze();
+                    Image = icon;
+                }
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or FormatException or NotSupportedException or UnauthorizedAccessException)
+            {
+                // A missing or unreadable PNG falls back to the built-in glyph.
+            }
+        }
+        OnPropertyChanged(string.Empty);
+    }
 }
 
 public partial class ProfileViewModel : ObservableObject

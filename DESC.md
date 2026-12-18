@@ -1,7 +1,7 @@
 # DESC.md – HandDeck (główne źródło wiedzy o projekcie)
 
 Statusy funkcji: **IMPLEMENTED** (zaimplementowana), **TESTED** (zaimplementowana i przetestowana – automatycznie lub ręcznie na realnym systemie), **IN_PROGRESS**, **PLANNED**, **BLOCKED**.
-Wersja dokumentu: odpowiada wersji aplikacji **0.1.0** (etap 1 – MVP). Plan: `PLAN.md`, stan prac: `PROGRESS.md`, historia: `CHANGELOG.md`, protokół: `protocol/PROTOCOL.md`.
+Wersja dokumentu: odpowiada wersji aplikacji **0.8.0**. Plan: `PLAN.md`, stan prac: `PROGRESS.md`, historia: `CHANGELOG.md`, protokół: `protocol/PROTOCOL.md`.
 
 ## 1. Cel projektu
 Zamiana telefonu/tabletu z Androidem w panel sterowania komputerem z Windows – bezprzewodowo (Wi-Fi/LAN) lub kablem (USB tethering). Bez konta, subskrypcji, reklam i zewnętrznych serwerów. Własna identyfikacja wizualna (HandDeck – nie mylić z DeskDock / podobnymi).
@@ -41,11 +41,14 @@ Windows: samodzielny EXE (WinExe, bez konsoli), tray (również w ukrytych ikona
 | Przełączanie urządzeń audio (wyjście i wejście, IPolicyConfig), uprawnienie `audiodevices` – serwer, REST/WS | TESTED | prawdziwe urządzenia: lista i ustawienie bieżącego; zmiana na inne urządzenie – testy z atrapą |
 | Mikser głośności aplikacji (grupowanie, nazwy, ikony, głośność, wyciszenie) – serwer, REST/WS | TESTED | odczyt prawdziwych sesji na tym komputerze + testy integracyjne z atrapą |
 | Rozszerzone czujniki: opcja w Ustawieniach, osobny pomocnik z uprawnieniami administratora (UAC), potok z weryfikacją PID, fallback do odczytu bez uprawnień | TESTED | potwierdzone ręcznie z UAC na AMD Ryzen 7 5800X (temperatura, taktowanie, moc); protokół pomocnika – testy automatyczne |
-| Okno: Dashboard / Devices / Macros / Settings / Logs | IMPLEMENTED | Macros = oznaczony PLANNED (brak akcji) |
-| Dashboard: status serwera, adresy z etykietą medium, port, urządzenia (medium, opóźnienie), statystyki lokalne | IMPLEMENTED | statystyki tylko przy widocznym oknie |
-| Devices: QR + kod, lista, uprawnienia (3), usuwanie | IMPLEMENTED | |
-| Settings: autostart, w tle, zamknięcie, port, nazwa, wykrywanie, interwał (0,5–5 s), motyw ciemny/jasny, język, zapora | IMPLEMENTED | |
-| Logs: filtry, eksport TXT/JSON | IMPLEMENTED | |
+| Okno: Przegląd / Urządzenia / Pulpity / Makra / Ustawienia / Dziennik | IMPLEMENTED | WPF, stała nawigacja, stan serwera i wersja |
+| Pulpity Windows | IMPLEMENTED | Biblioteka lokalna, sześć szablonów, edytor dwóch orientacji i stron, podgląd, import i eksport JSON. Instrukcja w docs/PULPITY.md |
+| Synchronizacja profilu z Androidem | IMPLEMENTED | Ręczne dodanie, zastąpienie aktywnego albo pobranie kopii, z potwierdzeniem na telefonie |
+| Przegląd: serwer i restart, adresy, port, połączenia, dwa ostatnie zdarzenia, statystyki lokalne i wykresy CPU/GPU/RAM do 60 próbek | IMPLEMENTED | statystyki tylko przy widocznym oknie |
+| Urządzenia: parowanie na żądanie, lista, transport, dostępne opóźnienie, cofanie dostępu | IMPLEMENTED | Pięć uprawnień na urządzenie. Protokół nie podaje baterii telefonu |
+| Makra: zakładki profili, kafelki przycisków i folderów, ikony PNG, edytor akcji i test | IMPLEMENTED | Automatyczny zapis oraz ręczny zapis przyciskiem |
+| Ustawienia: wyszukiwarka sekcji, autostart, w tle, zamknięcie, port, nazwa, wykrywanie, interwał (0,5–5 s), motyw ciemny/jasny/systemowy, sześć akcentów, język, zapora | IMPLEMENTED | |
+| Dziennik: kategorie, wyszukiwanie w czasie i treści, filtr „Dzisiaj”, strony po 12 wpisów | IMPLEMENTED | Widok do 500 wyników. Eksport TXT/JSON obejmuje cały bufor |
 | Język PL/EN (przełączany w locie) | IMPLEMENTED | |
 
 ### 3.2 Android (etap 1)
@@ -70,6 +73,7 @@ Windows: samodzielny EXE (WinExe, bez konsoli), tray (również w ukrytych ikona
 ### 3.3 Etap 4 (Android – pulpit, v0.4.0)
 - **Pulpit widgetów:** siatka (4 kol. pion / 8 kol. poziom), strony, profile (Pełny, Gaming, Muzyka, Now Playing, Dashboard, Praca, Hardware Monitoring, Szafka nocna, własne), osobne układy pion/poziom, blokada edycji, eksport/import JSON.
 - **Profil Dashboard:** kompaktowy układ „pulpit PC” (zegar+pogoda, media, CPU/GPU/RAM, makra, głośność) – wzorowany na mockupie `docs/handdeck-dashboard-mockup.jpg`.
+- **Ukryty pasek:** nad siatką zostaje miejsce na chip „pokaż pasek” i szybkie przyciski, żeby nie nachodziły na widgety.
 - **Edytor:** przeciąganie z przyciąganiem do siatki, zmiana rozmiaru, dodawanie/usuwanie, strony, profile (z szablonów, nazwa, duplikat, usunięcie), kopiowanie układu z drugiej orientacji, opcje widgetu (sekundy/24 h, metryka wykresu, wydarzenia kalendarza, miasto pogody).
 - **Widgety (22 typy):** połączenie, makra, multimedia, głośność, mikser, urządzenia audio, CPU, GPU, RAM, dyski, sieć, bateria PC, wykres historii, zegar cyfrowy/analogowy, data, kalendarz (+wydarzenia z telefonu), budzik, stoper, minutnik, pogoda (Open-Meteo), aktywne okno.
 - **Personalizacja (Ustawienia → Wygląd):** motyw jasny/ciemny/AMOLED, akcent (paleta, HEX, z okładki albumu), tło (jednolite/gradient/zdjęcie), przezroczystość, szkło, czcionka systemowa, kształt, rozmiar elementów, częstotliwość statystyk, kopia układu JSON.
@@ -90,6 +94,7 @@ Windows: samodzielny EXE (WinExe, bez konsoli), tray (również w ukrytych ikona
 - Gęstość Compact/Comfortable/Large, cele dotykowe, wyższy kontrast w jasnym motywie.
 - Style paneli: karty / miękki / płaski; gotowe wyglądy Minimal, Monitor, Biurko.
 - Pasek górny: zawsze / chowaj przy scrollu / ukryty; status połączenia jako kropka lub widget.
+- Przy ukrytym pasku: chip + przyciski (player/profile/wygląd) w nagłówku scrolla siatki (`safeDrawing` u góry) – przewijają się razem z widgetami.
 - Opcje pól w widgetach sprzętowych i multimediów; drobna siatka 8×16; long-press: opcje / edycja / usuń.
 - Skala planszy 60–125%; profil Now Playing (odtwarzacz z dużą okładką); opcjonalny pasek statusu systemu (CPU/GPU/RAM/połączenie) na dole. (oddalenie / przybliżenie całej siatki, niezależnie od rozmiaru elementów UI).
 
@@ -125,7 +130,7 @@ Rozdzielenie warstw: logika biznesowa (Core / `core.protocol`) ← komunikacja (
 
 **Wspólna warstwa transportu:** po stronie Windows serwer nasłuchuje na wszystkich interfejsach (adres źródłowy filtrowany do LAN), a medium rozpoznaje po adresie lokalnym połączenia. Po stronie Androida `Transport` (Wi-Fi/USB tethering) odpowiada tylko za znalezienie osiągalnego adresu (zapisane adresy z podsieci medium → wykrywanie UDP w tej podsieci); `DeskSession` (WSS) i `DeskApi` (REST) są identyczne dla obu mediów. `ConnectionManager` realizuje tryby i przełączanie.
 
-**Wydajność:** czujniki pracują tylko, gdy ktoś subskrybuje `stats` (serwer) lub widoczny jest Dashboard (okno); `SensorHub` łączy odbiorców i zatrzymuje LibreHardwareMonitor, gdy nikt nie słucha. WebSocket wysyła zmiany zdarzeniowo (głośność, multimedia) z kolejką z odrzucaniem najstarszych. Android zamyka połączenie w tle i subskrybuje statystyki tylko na ekranie Dashboard. Pomiar (wydanie, tło): ~110 MB pamięci prywatnej, ~31 wątków.
+**Wydajność:** czujniki pracują tylko, gdy ktoś subskrybuje `stats` (serwer) lub widoczny jest Przegląd (okno); `SensorHub` łączy odbiorców i zatrzymuje LibreHardwareMonitor, gdy nikt nie słucha. WebSocket wysyła zmiany zdarzeniowo (głośność, multimedia) z kolejką z odrzucaniem najstarszych. Android zamyka połączenie w tle i subskrybuje statystyki tylko na ekranie Dashboard. Pomiar (wydanie, tło): ~110 MB pamięci prywatnej, ~31 wątków.
 
 ## 5. Technologie, wersje i licencje (zweryfikowane 2026-12-05)
 
@@ -155,7 +160,7 @@ Pełna specyfikacja REST, WebSocket, wykrywania UDP i modeli: **`protocol/PROTOC
 ### Wi-Fi i USB
 - **Wi-Fi/LAN:** adres z QR/ręczny/wykrywania; TLS z pinningiem.
 - **USB:** wyłącznie **USB tethering (RNDIS/NCM)** (decyzja D1) – bez ADB, rootowania i debugowania USB; telefon ładuje się podczas pracy. Użytkownik musi sam włączyć „Udostępnianie przez USB” (Android nie pozwala aplikacji zrobić tego programowo). Windows tworzy adapter automatycznie (wbudowane sterowniki RNDIS/NCM; na niektórych konfiguracjach może być potrzebny sterownik producenta). Adapter bywa klasyfikowany jako sieć publiczna – reguła zapory USB obejmuje tylko wykrytą podsieć. Porównanie metod (tethering vs AOA vs ADB reverse) i uzasadnienie – `PLAN.md` (D1).
-- Tryby w aplikacji mobilnej: Automatyczny / Tylko Wi-Fi / Tylko USB; status: rodzaj połączenia, faza, opóźnienie, uwierzytelnienie, błędy (ekran Dashboard; po stronie Windows – Dashboard/Urządzenia).
+- Tryby w aplikacji mobilnej: Automatyczny / Tylko Wi-Fi / Tylko USB; status: rodzaj połączenia, faza, opóźnienie, uwierzytelnienie, błędy (ekran Dashboard; po stronie Windows – Przegląd/Urządzenia).
 
 ## 7. Bezpieczeństwo
 Szczegóły i tabela zagrożeń: **`docs/SECURITY.md`**. W skrócie: TLS 1.2/1.3 z przypiętym certyfikatem (ECDSA P-256, klucz chroniony DPAPI); parowanie jednorazowym 80-bitowym kodem (TTL 2 min, 5 prób) z dowodem HMAC powiązanym z odciskiem certyfikatu; tokeny 256-bit (komputer: tylko SHA-256, DPAPI; telefon: Android Keystore); uprawnienia per urządzenie; rate limiting + blokada IP; nonce/timestamp na żądaniach wrażliwych; logi prób nieautoryzowanych; filtr adresów LAN; brak endpointu wykonującego dowolne polecenia; reguły zapory ograniczone do podsieci; aplikacja bez uprawnień administratora (podniesienie tylko dla `netsh`). Nie otwieramy portów na routerze.
@@ -168,7 +173,7 @@ Szczegóły i tabela zagrożeń: **`docs/SECURITY.md`**. W skrócie: TLS 1.2/1.3
 Kompilacja i podpisywanie: `docs/BUILD.md`. Testy i scenariusze na urządzeniach: `docs/TESTING.md`. Instalacja Windows: uruchom `HandDeck.exe` (portable); dane: `%LOCALAPPDATA%\HandDeck`. Instalacja Android: skopiuj APK i zezwól na instalację z nieznanych źródeł. Konfiguracja: Windows → Ustawienia; telefon → ekran Ustawienia (tryb połączenia). Instalator MSI/EXE – PLANNED.
 
 ## 10. Decyzje projektowe
-Tabela D1–D10 w `PLAN.md` (USB = tethering; transport; TLS + pinning; parowanie HMAC; tokeny; ZXing; jeden moduł Androida; wykrywanie UDP; zapora; motywy). Dodatkowe: protokół czasu (hello/ping) do korekty zegara; interfejs WPF z motywem Fluent (`ThemeMode`, API eksperymentalne WPF .NET 9+); Windows: statystyki lokalne w Dashboard tylko przy widocznym oknie.
+Tabela D1–D10 w `PLAN.md` (USB = tethering; transport; TLS + pinning; parowanie HMAC; tokeny; ZXing; jeden moduł Androida; wykrywanie UDP; zapora; motywy). Dodatkowe: protokół czasu (hello/ping) do korekty zegara; interfejs WPF z motywem Fluent (`ThemeMode`, API eksperymentalne WPF .NET 9+); Windows: statystyki lokalne w Przeglądzie tylko przy widocznym oknie.
 
 ## 11. Ograniczenia techniczne
 - USB wymaga ręcznego włączenia tetheringu w Androidzie; zachowanie zależy od producenta/operatora; adres PC w sieci USB nadaje DHCP telefonu.
@@ -184,4 +189,4 @@ Tabela D1–D10 w `PLAN.md` (USB = tethering; transport; TLS + pinning; parowani
 Patrz `PROGRESS.md` (sekcja „Znane problemy”).
 
 ## 13. Planowane funkcjonalności
-Wszystkie etapy 1–5 zrealizowane; możliwe rozszerzenia: podpis Authenticode, MSI, niezależny audyt, przesyłanie dźwięku.
+Etapy 1–7 zaimplementowane; możliwe rozszerzenia: podpis Authenticode, MSI, niezależny audyt, przesyłanie dźwięku.

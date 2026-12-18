@@ -12,6 +12,7 @@ public sealed class AppSettings
     /// <summary>"auto", "pl" lub "en".</summary>
     public string Language { get; set; } = "auto";
     /// <summary>"dark" lub "light".</summary>
+    public int AccentIndex { get; set; }
     public string Theme { get; set; } = "dark";
     public bool AutoStart { get; set; }
     public bool StartHidden { get; set; }
@@ -33,7 +34,8 @@ public sealed class AppSettings
         if (Port is < 1024 or > 65535) Port = ProtocolConstants.DefaultPort;
         StatsIntervalMs = Math.Clamp(StatsIntervalMs, 250, 10_000);
         if (Language is not ("auto" or "pl" or "en")) Language = "auto";
-        if (Theme is not ("dark" or "light")) Theme = "dark";
+        if (AccentIndex is < 0 or > 5) AccentIndex = 0;
+        if (Theme is not ("dark" or "light" or "system")) Theme = "dark";
         if (CloseBehavior is not ("hide" or "exit")) CloseBehavior = "hide";
         if (string.IsNullOrWhiteSpace(ComputerName) || ComputerName.Length > 64) ComputerName = Environment.MachineName;
     }

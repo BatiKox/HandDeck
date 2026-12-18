@@ -3,11 +3,11 @@
     <Color x:Key="BgColor">#0B0F17</Color>
     <SolidColorBrush x:Key="BgBrush" Color="#0B0F17"/>
     <SolidColorBrush x:Key="RailBrush" Color="#0E1320"/>
-    <SolidColorBrush x:Key="CardBrush" Color="#151C2C"/>
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#232C42"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#161F2F"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#34435A"/>
     <SolidColorBrush x:Key="TextBrush" Color="#E8EDF7"/>
-    <SolidColorBrush x:Key="SubTextBrush" Color="#8C97B0"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#19D3C5"/>
+    <SolidColorBrush x:Key="SubTextBrush" Color="#B4C1D5"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#20DFCE"/>
     <SolidColorBrush x:Key="AccentTextBrush" Color="#04201E"/>
     <SolidColorBrush x:Key="HoverBrush" Color="#1D2740"/>
     <SolidColorBrush x:Key="OkBrush" Color="#3DDC97"/>

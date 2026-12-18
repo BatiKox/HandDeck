@@ -7,7 +7,7 @@
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <AssemblyName>HandDeck</AssemblyName>
-    <Version>0.7.1</Version>
+    <Version>0.8.0</Version>
     <Product>HandDeck</Product>
     <Company>HandDeck Open Source</Company>
     <RootNamespace>HandDeck.App</RootNamespace>

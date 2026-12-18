@@ -3,27 +3,43 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:HandDeck.App.Localization"
         xmlns:v="clr-namespace:HandDeck.App.Views"
-        Title="HandDeck" Width="1000" Height="700" MinWidth="860" MinHeight="560"
+        Title="HandDeck" Width="1160" Height="800" FontSize="14" UseLayoutRounding="True" MinWidth="860" MinHeight="560"
         Icon="pack://application:,,,/Assets/handdeck.ico"
         Background="{DynamicResource BgBrush}" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="204"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <Border Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,24,20,22">
-                    <Image Source="pack://application:,,,/Assets/handdeck.ico" Width="30" Height="30" Margin="0,0,10,0"/>
+                    <Path Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeLineJoin="Round" Margin="0,0,12,0" VerticalAlignment="Center"
+                          Data="M1,1 H33 V22 H1 Z M17,22 V28 M9,28 H25 M6,9 h4 v4 h-4 Z M15,9 h4 v4 h-4 Z M24,9 h4 v4 h-4 Z"/>
                     <TextBlock Text="HandDeck" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="16,18">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Style="{StaticResource Sub}"/>
+                    <Ellipse Width="9" Height="9" Margin="0,0,7,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Dashboard.IsRunning}" Value="True"><Setter Property="Fill" Value="{DynamicResource OkBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Style="{StaticResource Sub}" Text="{Binding Dashboard.StatusText}" MaxHeight="42" ToolTip="{Binding Dashboard.StatusText}"/>
+                </DockPanel>
                 <StackPanel>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.dashboard}" IsChecked="{Binding IsDashboard, Mode=TwoWay}"/>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.devices}" IsChecked="{Binding IsDevices, Mode=TwoWay}"/>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.macros}" IsChecked="{Binding IsMacros, Mode=TwoWay}"/>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.settings}" IsChecked="{Binding IsSettings, Mode=TwoWay}"/>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Content="{loc:T nav.logs}" IsChecked="{Binding IsLogs, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE80F;" Content="{loc:T nav.dashboard}" IsChecked="{Binding IsDashboard, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE7F4;" Content="{loc:T nav.devices}" IsChecked="{Binding IsDevices, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xECA5;" Content="{loc:T nav.boards}" IsChecked="{Binding IsBoards, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE81E;" Content="{loc:T nav.macros}" IsChecked="{Binding IsMacros, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE713;" Content="{loc:T nav.settings}" IsChecked="{Binding IsSettings, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8A5;" Content="{loc:T nav.logs}" IsChecked="{Binding IsLogs, Mode=TwoWay}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -31,6 +47,7 @@
         <Grid Grid.Column="1">
             <v:DashboardView DataContext="{Binding Dashboard}" Visibility="{Binding DataContext.IsDashboard, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
             <v:DevicesView DataContext="{Binding Devices}" Visibility="{Binding DataContext.IsDevices, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+            <v:BoardsView Visibility="{Binding IsBoards, Converter={StaticResource BoolToVis}}"/>
             <v:MacrosView DataContext="{Binding Macros}" Visibility="{Binding DataContext.IsMacros, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
             <v:SettingsView DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettings, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
             <v:LogsView DataContext="{Binding Logs}" Visibility="{Binding DataContext.IsLogs, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>

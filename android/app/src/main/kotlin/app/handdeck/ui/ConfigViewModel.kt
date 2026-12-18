@@ -19,6 +19,12 @@ import app.handdeck.dash.ThemeSettings
 import app.handdeck.dash.WeatherLocation
 import app.handdeck.dash.WidgetInstance
 import app.handdeck.dash.newId
+import app.handdeck.dash.LayoutFile
+import app.handdeck.dash.LayoutRequest
+import app.handdeck.dash.activeFile
+import app.handdeck.dash.receiveLayout
+import app.handdeck.core.protocol.AppJson
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -199,6 +205,27 @@ class ConfigViewModel(private val c: AppContainer) : ViewModel() {
     fun exportJson(): String = ConfigIO.export(c.configState.value)
 
     fun importJson(text: String, onResult: (ConfigIO.ImportResult) -> Unit) {
+        // A Windows export contains a single profile. Never use full-config replacement for it.
+        val single = if (text.length <= ConfigIO.MAX_IMPORT_BYTES)
+            runCatching { AppJson.decodeFromString<LayoutFile>(text) }.getOrNull() else null
+        if (single != null) {
+            viewModelScope.launch {
+                val result = try {
+                    var merged = config.value
+                    c.config.update { current ->
+                        merged = current.receiveLayout(LayoutRequest("local", "add", single), current.activeFile())
+                        merged
+                    }
+                    ConfigIO.ImportResult.Ok(merged)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    ConfigIO.ImportResult.Error("invalid_profile")
+                }
+                onResult(result)
+            }
+            return
+        }
         val result = ConfigIO.parse(text)
         if (result is ConfigIO.ImportResult.Ok) {
             // zdjęcie tła jest lokalne dla urządzenia – po imporcie nie istnieje, więc wracamy do tła jednolitego

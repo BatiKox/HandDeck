@@ -1,0 +1,9 @@
+<resources>
+    <string name="layout_title">Dashboard sync</string>
+    <string name="layout_pull">Send the active profile “%1$s” to %2$s?</string>
+    <string name="layout_add">Add and activate “%1$s” from %2$s?</string>
+    <string name="layout_replace">Replace active profile “%1$s” with “%2$s” from %3$s? The previous layout will be removed.</string>
+    <string name="layout_done">Profile transferred</string>
+    <string name="layout_error">Check connection, edit lock and profile limit.</string>
+    <string name="layout_ack">Saved locally, but the computer did not acknowledge.</string>
+</resources>

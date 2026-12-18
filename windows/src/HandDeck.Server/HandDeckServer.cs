@@ -88,6 +88,7 @@ public sealed class HandDeckServer : IAsyncDisposable
         public void Dispose() { }
     }
 
+    public LayoutExchange Layouts { get; } = new();
     public bool IsRunning => _app is not null;
     public int BoundPort { get; private set; }
     public string? LastError { get; private set; }
@@ -436,6 +437,31 @@ public sealed class HandDeckServer : IAsyncDisposable
             await ctx.Response.Body.WriteAsync(bytes);
         });
 
+        app.MapGet("/api/v1/dashboard/{id}", async (HttpContext ctx, string id) =>
+        {
+            var device = await AuthenticateAsync(ctx, mutating: false);
+            if (device is null) return;
+            var request = Layouts.Peek(device.Id);
+            if (request?.Id != id) { ctx.Response.StatusCode = 404; return; }
+            await Reply(ctx, 200, request);
+        });
+
+        app.MapPost("/api/v1/dashboard/{id}", async (HttpContext ctx, string id) =>
+        {
+            var device = await AuthenticateAsync(ctx, mutating: true);
+            if (device is null) return;
+            if (Layouts.Peek(device.Id)?.Id != id) { ctx.Response.StatusCode = 409; return; }
+            var limit = ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+            if (limit is { IsReadOnly: false }) limit.MaxRequestBodySize = 1_000_000;
+            var result = await ReadBody<LayoutReply>(ctx);
+            if (result == null || result.Id != id || !Layouts.Complete(device.Id, result))
+            {
+                ctx.Response.StatusCode = 422;
+                return;
+            }
+            await Reply(ctx, 200, new { ok = true });
+        });
+
         app.Map("/ws", HandleWebSocketAsync);
     }
 
@@ -573,6 +599,7 @@ public sealed class HandDeckServer : IAsyncDisposable
         {
             _sessions.TryRemove(session.Id, out _);
             session.Dispose();
+            Layouts.Disconnect(dev.Id);
             _log.Add(LogCategory.Connection, $"Rozłączono \"{dev.Name}\" ({session.Remote}).");
             ClientsChanged?.Invoke();
             UpdateSensorState();
@@ -594,7 +621,7 @@ public sealed class HandDeckServer : IAsyncDisposable
         switch (type)
         {
             case "ping":
-                s.Send(new { type = "pong", t = msg.TryGetProperty("t", out var tv) && tv.TryGetInt64(out var tl) ? tl : 0 });
+                s.Send(new { type = "pong", dashboard = Layouts.Peek(s.Device.Id)?.Id, t = msg.TryGetProperty("t", out var tv) && tv.TryGetInt64(out var tl) ? tl : 0 });
                 break;
             case "latency":
                 if (msg.TryGetProperty("ms", out var ms) && ms.TryGetInt32(out var lat) && lat is >= 0 and < 60_000)

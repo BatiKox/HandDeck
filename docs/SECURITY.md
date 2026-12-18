@@ -3,6 +3,16 @@
 ## Założenia
 Aplikacja działa wyłącznie w sieci lokalnej (Wi-Fi/LAN/USB tethering). Nie ma kont ani serwerów zewnętrznych; żaden port nie jest otwierany na routerze. Atakujący: inna osoba w tej samej sieci Wi-Fi (podsłuch, MITM, skanowanie portów, zgadywanie kodów), złośliwa aplikacja na telefonie, kradzież pliku danych z komputera.
 
+## Cykl życia kodu parowania w Windows
+
+Od 0.7.2 użytkownik wybiera „Dodaj urządzenie” lub „Pokaż kod QR” w zasobniku. Samo wyświetlenie urządzeń nie rozpoczyna parowania. Anulowanie, opuszczenie zakładki, minimalizacja i ukrycie okna unieważniają aktywny kod. Uprawnienia pozostają oddzielne dla każdego urządzenia.
+
+## Transfer pojedynczego profilu
+
+Zlecenie tworzy operator Windows dla wybranego urządzenia. Połączenie wykorzystuje dotychczasowe TLS, przypięcie certyfikatu, token i mechanizm anty-replay dla POST. Tylko odpowiedź na aktywne zlecenie wskazanego urządzenia dostaje limit 1 000 000 bajtów. Zlecenie wygasa po dwóch minutach lub rozłączeniu.
+
+Android pyta o zgodę przy każdym transferze. Blokada edycji wyklucza zmianę układu. Eksport obejmuje dane widgetów, ich opcje i nazwy, bez plików makr, lokalizacji z ustawień pogody, tokenów i budzików. Widget makr nadal podlega uprawnieniom komputera. Import do Windows nadaje nowe identyfikatory i nie używa nazwy profilu jako ścieżki.
+
 ## Zabezpieczenia
 | Zagrożenie | Środek | Status |
 |---|---|---|
@@ -15,7 +25,7 @@ Aplikacja działa wyłącznie w sieci lokalnej (Wi-Fi/LAN/USB tethering). Nie ma
 | Przejęcie sesji / powtórzenie żądania | Token 256-bit; nonce + znacznik czasu (±30 s) dla żądań modyfikujących i poleceń WS | TESTED |
 | Nadużycie uprawnień | Uprawnienia per urządzenie (głośność i mikser / multimedia / monitorowanie / urządzenia audio) egzekwowane na serwerze | TESTED |
 | Podstawianie identyfikatorów urządzeń/sesji audio | Identyfikatory to 16-znakowe skróty; serwer akceptuje tylko wzorzec `^[0-9a-f]{16}$` i wyłącznie istniejące, aktywne urządzenia/sesje | TESTED |
-| Brute force / DoS | Rate limiting (IP, urządzenie), blokada IP po 10 błędach / 5 min, limit ciała 8 KiB, ramki WS 4 KiB, max 64 połączeń | TESTED |
+| Brute force / DoS | Rate limiting (IP, urządzenie), blokada IP po 10 błędach / 5 min, limit ciała 8 KiB (wyjątek dla odpowiedzi na transfer profilu poniżej), ramki WS 4 KiB, max 64 połączeń | TESTED |
 | Dostęp spoza LAN | Filtr adresów źródłowych (RFC1918, link-local, loopback, ULA) + reguły zapory ograniczone do podsieci | TESTED (filtr) / IMPLEMENTED (zapora) |
 | Wykonanie dowolnych poleceń | Brak takiego endpointu; protokół zawiera wyłącznie ściśle zwalidowane polecenia głośności i multimediów | TESTED |
 | Wstrzykiwanie do logów | Usuwanie znaków nowej linii, ograniczenie długości | IMPLEMENTED |

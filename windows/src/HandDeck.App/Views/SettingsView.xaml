@@ -3,66 +3,114 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:HandDeck.App.Localization">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,24,28,12">
-            <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.settings}"/>
+        <StackPanel x:Name="Sections" Margin="28,24,28,12">
+            <DockPanel Margin="0,0,0,16">
+                <TextBox x:Name="Search" DockPanel.Dock="Right" Width="200" VerticalAlignment="Center" TextChanged="SearchChanged" AutomationProperties.Name="{loc:T ui.search}"/>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Body}" Text="{loc:T ui.search}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.settings}" Margin="0"/>
+            </DockPanel>
+            <TextBlock x:Name="Empty" Style="{StaticResource Sub}" Text="{loc:T ui.empty}" Visibility="Collapsed"/>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource H2}" Text="{loc:T set.general}"/>
-                    <CheckBox Content="{loc:T set.autostart}" IsChecked="{Binding AutoStart, Mode=TwoWay}" Margin="0,0,0,8"/>
-                    <CheckBox Content="{loc:T set.starthidden}" IsChecked="{Binding StartHidden, Mode=TwoWay}" Margin="0,0,0,14"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="{loc:T set.autostart}" IsChecked="{Binding AutoStart, Mode=TwoWay}" Margin="0,0,0,8"/>
+                    <CheckBox Style="{StaticResource Switch}" Content="{loc:T set.starthidden}" IsChecked="{Binding StartHidden, Mode=TwoWay}" Margin="0,0,0,14"/>
 
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.closebehavior}" Margin="0,0,0,6"/>
-                    <WrapPanel Margin="0,0,0,10">
-                        <RadioButton Style="{StaticResource Pill}" GroupName="close" Content="{loc:T set.close.hide}" IsChecked="{Binding CloseToTray, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="close" Content="{loc:T set.close.exit}" IsChecked="{Binding CloseExit, Mode=TwoWay}"/>
-                    </WrapPanel>
+                    <DockPanel Margin="0,5">
+                        <TextBlock Style="{StaticResource Body}" Text="{loc:T set.closebehavior}" Width="190" VerticalAlignment="Center"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="close" Content="{loc:T set.close.hide}" IsChecked="{Binding CloseToTray, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="close" Content="{loc:T set.close.exit}" IsChecked="{Binding CloseExit, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </DockPanel>
 
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.interval}" Margin="0,0,0,6"/>
-                    <WrapPanel Margin="0,0,0,10">
-                        <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="0,5 s" IsChecked="{Binding Interval500, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="1 s" IsChecked="{Binding Interval1000, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="2 s" IsChecked="{Binding Interval2000, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="5 s" IsChecked="{Binding Interval5000, Mode=TwoWay}"/>
-                    </WrapPanel>
+                    <DockPanel Margin="0,5">
+                        <TextBlock Style="{StaticResource Body}" Text="{loc:T set.interval}" Width="190" VerticalAlignment="Center"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="0,5 s" IsChecked="{Binding Interval500, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="1 s" IsChecked="{Binding Interval1000, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="2 s" IsChecked="{Binding Interval2000, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="interval" Content="5 s" IsChecked="{Binding Interval5000, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </DockPanel>
 
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.theme}" Margin="0,0,0,6"/>
-                    <WrapPanel Margin="0,0,0,10">
-                        <RadioButton Style="{StaticResource Pill}" GroupName="theme" Content="{loc:T set.theme.dark}" IsChecked="{Binding ThemeDark, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="theme" Content="{loc:T set.theme.light}" IsChecked="{Binding ThemeLight, Mode=TwoWay}"/>
-                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="{loc:T ui.appearance}"/>
+                    <DockPanel Margin="0,5">
+                        <TextBlock Style="{StaticResource Body}" Text="{loc:T set.theme}" Width="190" VerticalAlignment="Center"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="theme" Content="{loc:T set.theme.dark}" IsChecked="{Binding ThemeDark, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="theme" Content="{loc:T set.theme.light}" IsChecked="{Binding ThemeLight, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="theme" Content="{loc:T ui.system}" IsChecked="{Binding ThemeSystem, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </DockPanel>
 
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.language}" Margin="0,0,0,6"/>
-                    <WrapPanel>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="{loc:T set.lang.auto}" IsChecked="{Binding LangAuto, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="Polski" IsChecked="{Binding LangPl, Mode=TwoWay}"/>
-                        <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="English" IsChecked="{Binding LangEn, Mode=TwoWay}"/>
-                    </WrapPanel>
+                    <DockPanel Margin="0,4,0,12">
+                        <TextBlock Style="{StaticResource Body}" Text="{loc:T ui.accent}" VerticalAlignment="Center" Width="190"/>
+                        <ListBox ItemsSource="{Binding Accents}" SelectedIndex="{Binding AccentIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Grid Width="38" Height="36" Cursor="Hand">
+                                                    <Ellipse Width="27" Height="27" Fill="{Binding}"/>
+                                                    <TextBlock x:Name="Tick" Text="✓" Foreground="#091523" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </DockPanel>
+                    <DockPanel Margin="0,5">
+                        <TextBlock Style="{StaticResource Body}" Text="{loc:T set.language}" Width="190" VerticalAlignment="Center"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="{loc:T set.lang.auto}" IsChecked="{Binding LangAuto, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="Polski" IsChecked="{Binding LangPl, Mode=TwoWay}"/>
+                            <RadioButton Style="{StaticResource Pill}" GroupName="lang" Content="English" IsChecked="{Binding LangEn, Mode=TwoWay}"/>
+                        </WrapPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="{loc:T set.network}"/>
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.computername}" Margin="0,0,0,4"/>
-                    <TextBox Text="{Binding ComputerName, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" Width="300" HorizontalAlignment="Left" Margin="0,0,0,10"/>
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.port}" Margin="0,0,0,4"/>
-                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
-                    <CheckBox Content="{loc:T set.discovery}" IsChecked="{Binding Discovery, Mode=TwoWay}" Margin="0,0,0,12"/>
-                    <Button Style="{StaticResource AccentButton}" Content="{loc:T set.apply}" Command="{Binding ApplyNetworkCommand}" HorizontalAlignment="Left" Margin="0,0,0,18"/>
+                    <Expander Header="{loc:T set.network}" IsExpanded="{Binding NetworkExpanded, Mode=TwoWay}" Expanded="ShowNetwork">
+                        <StackPanel Margin="0,14,0,0">
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.computername}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding ComputerName, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" Width="300" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.port}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                            <CheckBox Style="{StaticResource Switch}" Content="{loc:T set.discovery}" IsChecked="{Binding Discovery, Mode=TwoWay}" Margin="0,0,0,12"/>
+                            <Button Style="{StaticResource AccentButton}" Content="{loc:T set.apply}" Command="{Binding ApplyNetworkCommand}" HorizontalAlignment="Left" Margin="0,0,0,18"/>
 
-                    <TextBlock Style="{StaticResource Body}" Text="{Binding FirewallStatus}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                    <Button Content="{loc:T set.firewall.add}" Command="{Binding AddFirewallRulesCommand}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.firewall.note}"/>
+                            <TextBlock Style="{StaticResource Body}" Text="{Binding FirewallStatus}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <Button Content="{loc:T set.firewall.add}" Command="{Binding AddFirewallRulesCommand}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.firewall.note}"/>
+                        </StackPanel>
+                    </Expander>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="{loc:T set.elevated.title}"/>
-                    <CheckBox Content="{loc:T set.elevated.toggle}" IsChecked="{Binding ElevatedSensors, Mode=TwoWay}" Margin="0,0,0,8"/>
-                    <TextBlock Style="{StaticResource Body}" Text="{Binding ElevatedStatus}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                    <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.elevated.note}"/>
+                    <Expander Header="{loc:T set.elevated.title}">
+                        <StackPanel Margin="0,14,0,0">
+                            <CheckBox Style="{StaticResource Switch}" Content="{loc:T set.elevated.toggle}" IsChecked="{Binding ElevatedSensors, Mode=TwoWay}" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource Body}" Text="{Binding ElevatedStatus}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource Sub}" Text="{loc:T set.elevated.note}"/>
+                        </StackPanel>
+                    </Expander>
                 </StackPanel>
             </Border>
 

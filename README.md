@@ -2,7 +2,7 @@
 
 Zamień telefon lub tablet z Androidem w panel sterowania komputerem z Windows — przez **Wi‑Fi** albo **kabel USB (tethering)**. Bez konta, reklam, subskrypcji i serwerów w chmurze. Komunikacja jest lokalna i szyfrowana (HTTPS/WSS, TLS z przypiętym certyfikatem).
 
-**Wersja:** 0.7.1 · **Licencja:** [Apache License 2.0](LICENSE)
+**Wersja:** 0.8.0 · **Licencja:** [Apache License 2.0](LICENSE)
 
 | | |
 |---|---|
@@ -16,6 +16,8 @@ Zamień telefon lub tablet z Androidem w panel sterowania komputerem z Windows �
 ## Funkcje
 
 **Windows** (tray, bez konsoli, bez uprawnień administratora na co dzień)
+- Pulpity – edytor profili telefonu i tabletu, sześć szablonów, import i eksport JSON oraz synchronizacja z Androidem
+- Przegląd z wykresami CPU, GPU i RAM, edytor makr z kafelkami, przeszukiwalne ustawienia i dziennik
 - Serwer lokalny HTTPS/WSS, parowanie QR/kodem, uprawnienia per telefon
 - Głośność, mikser aplikacji, urządzenia audio, multimedia (SMTC)
 - Monitoring: CPU, GPU, RAM, dyski, sieć, bateria; opcjonalne czujniki z UAC
@@ -28,12 +30,21 @@ Zamień telefon lub tablet z Androidem w panel sterowania komputerem z Windows �
 - Odtwarzacz (w tym tryb pełnoekranowy), ambient z okładki, widget aktywnego okna
 - Makra, mikser, urządzenia audio, wykresy, zegary, budzik/stoper/minutnik, pogoda
 
+## Jak zaprojektować pulpit w Windows
+
+1. Wybierz **Pulpity → Szablony → Użyj** lub **Nowy profil**. Nadaj nazwę. Kliknij widget lub przeciągnij go na siatkę. Dolny prawy uchwyt zmienia rozmiar zaznaczonego kafelka.
+2. Przygotuj osobne układy **Pionowo** i **Poziomo**. Przycisk **＋** pod podglądem dodaje stronę. **Zapisz** zachowuje profil na komputerze.
+3. Uruchom HandDeck 0.8.0 na obu urządzeniach. Na Androidzie otwórz połączenie z komputerem. W edytorze wybierz **Synchronizuj**, wskaż urządzenie i kliknij **Wyślij na telefon**. Potwierdź na telefonie w ciągu dwóch minut.
+4. Domyślna opcja tworzy i aktywuje kopię. **Zastąp aktywny** usuwa poprzedni układ aktywnego profilu na Androidzie. Wcześniej możesz wybrać **Pobierz z telefonu**, aby zachować kopię w Windows.
+
+Podgląd korzysta z danych przykładowych. Synchronizacja jest ręczna. Szczegóły zawiera [instrukcja edytora](docs/PULPITY.md).
+
 ## Instalacja (użytkownik)
 
 1. **Windows:** uruchom instalator z [Releases](../../releases) albo portable `HandDeck.exe` (bez .NET SDK). Ikona pojawia się w zasobniku (także w „ukrytych ikonach”). **X** ukrywa okno; zakończenie: menu ikony → „Zakończ aplikację”.
-2. Przy pytaniu o zaporę wybierz **Anuluj**, potem w aplikacji: *Ustawienia → Dodaj reguły zapory* (tylko sieć lokalna).
+2. Przy pytaniu o zaporę wybierz **Anuluj**, potem w aplikacji: *Ustawienia → Sieć i zapora → Dodaj reguły zapory* (tylko sieć lokalna).
 3. **Android:** zainstaluj APK z Releases (`HandDeck-release.apk` lub debug). Zezwól na instalację spoza sklepu.
-4. **Parowanie:** Windows → *Urządzenia* → QR; telefon → *Dodaj komputer* → skan lub kod ręcznie.
+4. **Parowanie:** Windows → *Urządzenia* → *Dodaj urządzenie* → QR; telefon → *Dodaj komputer* → skan lub kod ręcznie.
 5. **USB:** kabel + „Udostępnianie przez USB” na telefonie; tryb *Automatyczny* lub *Tylko USB*.
 
 ## Budowanie (programista)

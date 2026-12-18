@@ -25,6 +25,7 @@ public partial class DeviceItemViewModel : ObservableObject
         _registry = registry;
         _id = device.Id;
         Name = device.Name;
+        Online = onlineInfo is not null;
         LastSeen = onlineInfo is not null ? Loc.Instance.Format("dev.online", onlineInfo)
             : Loc.Instance.Format("dev.lastseen", device.LastSeen?.LocalDateTime.ToString("g") ?? Loc.Instance["dev.never"]);
         _volume = device.Permissions.Contains(Permissions.Volume);
@@ -37,6 +38,7 @@ public partial class DeviceItemViewModel : ObservableObject
 
     public string Id => _id;
     public string Name { get; }
+    public bool Online { get; }
     public string LastSeen { get; }
 
     [ObservableProperty] private bool _volume;
@@ -73,6 +75,7 @@ public partial class DevicesViewModel : ObservableObject
     private readonly AppHost _host;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _active;
+    [ObservableProperty] private bool _pairingVisible;
     private bool _refreshing;
 
     public DevicesViewModel(AppHost host)
@@ -101,22 +104,31 @@ public partial class DevicesViewModel : ObservableObject
     {
         if (active == _active) return;
         _active = active;
-        if (active)
-        {
-            _timer.Start();
-            if (_host.Pairing.Current is null) NewCode();
-            else UpdateOffer();
-        }
-        else
-        {
-            _timer.Stop();
-            _host.Pairing.Cancel();
-        }
+        if (!active) ClosePairing();
+    }
+
+    [RelayCommand]
+    public void OpenPairing()
+    {
+        if (!_active || PairingVisible) return;
+        PairingVisible = true;
+        _timer.Start();
+        NewCode();
+    }
+
+    [RelayCommand]
+    private void ClosePairing()
+    {
+        PairingVisible = false;
+        _timer.Stop();
+        _host.Pairing.Cancel();
+        UpdateOffer();
     }
 
     [RelayCommand]
     private void NewCode()
     {
+        if (!_active || !PairingVisible) return;
         if (_host.Server is not { IsRunning: true }) { UpdateOffer(); return; }
         _host.Pairing.Issue();
     }
@@ -187,7 +199,8 @@ public partial class DevicesViewModel : ObservableObject
         _refreshing = true;
         try
         {
-            var online = _host.Server?.Clients.ToDictionary(c => c.DeviceId, c => DashboardViewModel.KindLabel(c.Transport)) ?? [];
+            var online = _host.Server?.Clients.ToDictionary(c => c.DeviceId, c => DashboardViewModel.KindLabel(c.Transport) +
+                (c.LatencyMs is { } ms ? " · " + Loc.Instance.Format("dash.latency", ms) : "")) ?? [];
             Devices.Clear();
             foreach (var d in _host.Registry.List())
                 Devices.Add(new DeviceItemViewModel(_host.Registry, d, online.GetValueOrDefault(d.Id)));

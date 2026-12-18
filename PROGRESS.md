@@ -2,8 +2,23 @@
 
 Aktualizowany po każdym etapie. Statusy: IMPLEMENTED, TESTED, IN_PROGRESS, PLANNED, BLOCKED. Szczegóły funkcji: `DESC.md` §3.
 
+## Pulpity 0.8.0
+- IN_PROGRESS – edytor Windows i synchronizacja Androida.
+
 ## Stan ogólny
 **Etap 1 – MVP: zakończony (v0.1.1). Na telefonie potwierdzone ręcznie (Wi-Fi): parowanie, połączenie, Dashboard oraz działanie w zasobniku po zamknięciu okna (X). Do przetestowania później: USB tethering i przełączanie trybu Automatycznego** (instrukcja: `docs/TESTING.md`). Etap 2–3 zakończone, etap 4 zakończony i potwierdzony przez użytkownika (v0.4.0), etap 5 zakończony i potwierdzony przez użytkownika (v0.5.0). Do sprawdzenia później: USB tethering na realnym telefonie.
+
+## Margines pod floating chrome (v0.7.4)
+| Funkcja | Status |
+|---|---|
+| Floating chrome w scrollu siatki (scrolluje z widgetami) | IMPLEMENTED (bez bumpa wersji; do potwierdzenia na telefonie) |
+
+## GUI Windows (v0.7.2)
+Stan na 2026-12-18. Etap 6.
+- IMPLEMENTED – Przegląd, Urządzenia, Makra, Ustawienia i Dziennik. Wersje Windows, instalatora i Androida 0.7.2 (Android versionCode 20); Android UI polish 0.7.4.
+- TESTED – 73 testy jednostkowe .NET, 66 integracyjnych .NET, 49 testów JVM bez serwera i 9 z lokalnym serwerem .NET. Brak niepowodzeń. W pierwszym przebiegu Gradle dziewięć testów wymagało osobnego uruchomienia przez skrypt integracyjny.
+- Sprawdzono wizualnie pięć widoków w uruchomionym EXE przed poprawkami i po nich. Konfiguracja PL, motyw ciemny, bez urządzeń i profili. Po poprawkach zbudowano EXE i instalator, sprawdzono numery wersji oraz zgodność EXE z wejściem instalatora. Zbudowano APK debug.
+- Do weryfikacji ręcznej zgodnie z docs/TESTING.md pozostają m.in. skrót QR z zasobnika, parowanie z telefonu, USB, makra w wypełnionym profilu, motywy systemowy i jasny oraz instalacja. Nie zmieniano wersji protokołu.
 
 ## Profil Dashboard (v0.7.1)
 | Funkcja | Status |

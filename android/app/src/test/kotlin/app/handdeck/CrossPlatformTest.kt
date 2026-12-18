@@ -1,5 +1,7 @@
 package app.handdeck
 
+import app.handdeck.dash.*
+import kotlinx.coroutines.flow.first
 import app.handdeck.core.net.ApiException
 import app.handdeck.core.net.DeskApi
 import app.handdeck.core.net.DeskSession
@@ -43,7 +45,7 @@ class CrossPlatformTest {
         @Volatile var cached: Triple<String, String, Int>? = null
     }
 
-    private fun doPair(): Triple<String, String, Int> = runBlocking {
+    private fun doPair(name: String = "JVM test"): Triple<String, String, Int> = runBlocking {
         val c = cfg!!
         val port = c["port"]!!.jsonPrimitive.int
         val fp = c["fingerprint"]!!.jsonPrimitive.content
@@ -56,9 +58,37 @@ class CrossPlatformTest {
         // kod jest jednorazowy; serwer testowy po każdym użyciu zapisuje nowy w pliku
         val code = java.io.File(c["codeFile"]!!.jsonPrimitive.content).readText().trim()
         val proof = PairProof.compute(code, seen.get()!!, nonce, deviceId)
-        val resp = DeskApi("127.0.0.1", port, Tls.client(fp)).pair(PairRequest(deviceId, "JVM test", nonce, proof))
+        val resp = DeskApi("127.0.0.1", port, Tls.client(fp)).pair(PairRequest(deviceId, name, nonce, proof))
         assertEquals(fp, resp.fingerprint)
         Triple(resp.token, fp, port)
+    }
+
+    @Test
+    fun dashboardRoundTrip() {
+        assumeNotNull(cfg)
+        val (token, fp, port) = doPair("JVM dashboard")
+        val scope = CoroutineScope(Job() + Dispatchers.IO)
+        val s = DeskSession(Endpoint("127.0.0.1", port, TransportKind.WIFI), fp, token, scope)
+        try {
+            runBlocking {
+                withTimeout(25000) {
+                    assertTrue(s.open())
+                    suspend fun ticket(previous: String?) = s.layoutTicket.first { it != null && it != previous }!!
+                    val id = ticket(null)
+                    val request = s.api.layout(id)
+                    val start = AppConfig(profiles = listOf(DashProfile(name = "Original")))
+                    val next = start.receiveLayout(request, start.activeFile())
+                    assertEquals("cpu", next.activeProfile.portrait.pages.first().widgets.first().type)
+                    s.api.replyLayout(LayoutReply(id, "ok"))
+                    val pull = ticket(id)
+                    assertEquals("pull", s.api.layout(pull).action)
+                    s.api.replyLayout(LayoutReply(pull, "ok", next.activeFile()))
+                    val replace = ticket(pull)
+                    assertEquals(next.activeFile(), s.api.layout(replace).file)
+                    s.api.replyLayout(LayoutReply(replace, "declined"))
+                }
+            }
+        } finally { s.close(); scope.cancel() }
     }
 
     @Test

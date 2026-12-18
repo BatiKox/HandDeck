@@ -28,7 +28,7 @@ public partial class MacrosViewModel : ObservableObject
 
     private readonly AppHost _host;
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
-    private bool _suppress;
+
 
     public MacrosViewModel(AppHost host)
     {
@@ -104,11 +104,11 @@ public partial class MacrosViewModel : ObservableObject
         Nodes.Clear();
         if (SelectedProfile?.Model is { } p)
         {
-            foreach (var b in p.Buttons) Nodes.Add(new NodeItem(b, b.Name, b.Color, 0, false));
+            foreach (var b in p.Buttons) Nodes.Add(new NodeItem(b, _host.Macros.GetIcon));
             foreach (var f in p.Folders)
             {
-                Nodes.Add(new NodeItem(f, "📁 " + f.Name, f.Color, 0, true));
-                foreach (var b in f.Buttons) Nodes.Add(new NodeItem(b, b.Name, b.Color, 1, false));
+                Nodes.Add(new NodeItem(f, _host.Macros.GetIcon));
+                foreach (var b in f.Buttons) Nodes.Add(new NodeItem(b, _host.Macros.GetIcon, f));
             }
         }
         SelectedNode = keepModel is null ? null : Nodes.FirstOrDefault(n => ReferenceEquals(n.Model, keepModel));
@@ -128,22 +128,18 @@ public partial class MacrosViewModel : ObservableObject
     private void OnEdited()
     {
         MarkDirty();
-        if (SelectedNode is { } n && !_suppress)
+        if (SelectedFolder != null)
         {
-            var i = Nodes.IndexOf(n);
-            if (i < 0) return;
-            var updated = n.Model switch
-            {
-                MacroButton b => n with { Title = b.Name, Color = b.Color },
-                MacroFolder f => n with { Title = "📁 " + f.Name, Color = f.Color },
-                _ => n,
-            };
-            if (updated.Title == n.Title && updated.Color == n.Color) return;
-            _suppress = true;
-            Nodes[i] = updated;
-            SelectedNode = updated;
-            _suppress = false;
+            foreach (var node in Nodes) node.Refresh();
         }
+        else SelectedNode?.Refresh();
+    }
+
+    [RelayCommand]
+    private void SaveNow()
+    {
+        _saveTimer.Stop();
+        _host.Macros.Save();
     }
 
     private void MarkDirty()

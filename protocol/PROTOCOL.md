@@ -67,7 +67,17 @@ Uwierzytelnianie: `Authorization: Bearer <token>` (poza `info` i `pair`).
 | `POST /media/command` | tak | `media` | `{command: play\|pause\|toggle\|next\|previous\|seek, positionMs?}` → `MediaState`; `409` gdy aplikacja źródłowa nie obsługuje polecenia |
 | `GET /media/thumbnail/{id}` | tak | `media` | okładka (`image/png`/`image/jpeg`), `id` = hex 8–64 znaków z `MediaState.thumbnailId` |
 
-Kody błędów: `401` brak/nieprawidłowy token, `403` brak uprawnienia lub adres spoza LAN, `404`, `429` limit żądań lub blokada adresu, `503` urządzenie audio niedostępne. Ciało żądania ≤ 8 KiB.
+Kody błędów: `401` brak/nieprawidłowy token, `403` brak uprawnienia lub adres spoza LAN, `404`, `429` limit żądań lub blokada adresu, `503` urządzenie audio niedostępne. Domyślny limit ciała żądania wynosi 8 KiB. Wyjątkiem jest odpowiedź urządzenia na aktywny transfer pulpitu.
+
+### Pulpity od 0.8.0
+
+Windows rejestruje jedną operację na urządzenie na maksymalnie 120 s. Android odczytuje identyfikator z pola `dashboard` w WSS `pong` (32 małe cyfry szesnastkowe). Obie trasy korzystają z Bearer przypisanego do wskazanego urządzenia.
+
+- `GET /api/v1/dashboard/{id}` zwraca `{id,action,file}`. Inne urządzenie lub brak operacji daje 404. Dla `add` i `replace` plik pochodzi z Windows. Dla `pull` plik ma wartość null.
+- Po potwierdzeniu Android ponownie pobiera żądanie. Przy zapisie sprawdza blokadę i zgodność aktywnego profilu z wersją pokazaną użytkownikowi.
+- `POST /api/v1/dashboard/{id}` wymaga nonce i znacznika czasu. Zwracany dokument ma postać `{id,status,file}`. Statusy to `ok`, `declined` i `error`. Plik jest wymagany tylko dla `pull` zakończonego `ok`. Limit ciała tej odpowiedzi wynosi 1 000 000 bajtów. Przyjęcie kończy operację (200). Nieaktywna operacja daje 409, błędna odpowiedź 422.
+- Format pliku to `{version:1,fine:boolean,profile:{id,name,portrait,landscape}}`. Oba układy zawierają `pages`, a każda strona `id,name,widgets`. Widget zawiera `id,type,col,row,w,h,options`. Opcje są słownikiem tekstowym. Kolor wykresu to opcjonalny `color` w formacie #RRGGBB.
+- Rozłączenie usuwa zlecenie. Utrata potwierdzenia po zapisie na telefonie nie cofa zapisu. Przed ponowieniem sprawdź stan urządzenia.
 
 ### Limity
 - 300 żądań / 10 s na adres IP; 5 prób parowania / min na IP; 40 poleceń WS / s na urządzenie.
@@ -139,7 +149,7 @@ Uwierzytelnienie: nagłówek `Authorization: Bearer <token>` w żądaniu upgrade
 | `devices` | `data: AudioDevicesState` – po zmianie listy urządzeń lub urządzenia domyślnego (zdarzenia systemowe, bez odpytywania) |
 | `volume` / `media` / `stats` / `mixer` / `focus` | `data:` odpowiedni model; wysyłane po zmianie (stats co interwał; mixer/focus – tylko przy subskrypcji) |
 | `permissions` | `data: [..]` – zmiana uprawnień w trakcie sesji |
-| `pong` | `{t}` – echo z `ping` |
+| `pong` | echo `t` z `ping` oraz opcjonalne `dashboard` – ID oczekującej wymiany lub null |
 | `ack` | `{id, ok, error}` – wynik polecenia `cmd` |
 | `error` | `data:{error}` – np. `unknown_message`, `invalid_json` |
 

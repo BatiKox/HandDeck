@@ -9,12 +9,18 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.logs}"/>
-        <Grid Grid.Row="1" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <StackPanel>
+            <DockPanel Margin="0,0,0,16">
+                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{loc:T logs.export}" Command="{Binding ExportCommand}"/>
+                <TextBlock Style="{StaticResource H1}" Text="{loc:T nav.logs}" Margin="0"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,14">
+                <CheckBox DockPanel.Dock="Right" Content="{loc:T ui.today}" IsChecked="{Binding Today}" Margin="18,0,0,0"/>
+                <TextBlock Style="{StaticResource Body}" Text="{loc:T ui.search}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=160}" MaxLength="200"/>
+            </DockPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="1">
             <WrapPanel>
                 <RadioButton Style="{StaticResource Pill}" GroupName="lf" Content="{loc:T logs.all}" IsChecked="{Binding FilterAll, Mode=TwoWay}"/>
                 <RadioButton Style="{StaticResource Pill}" GroupName="lf" Content="{loc:T cat.Connection}" IsChecked="{Binding FilterConnection, Mode=TwoWay}"/>
@@ -22,27 +28,50 @@
                 <RadioButton Style="{StaticResource Pill}" GroupName="lf" Content="{loc:T cat.Action}" IsChecked="{Binding FilterAction, Mode=TwoWay}"/>
                 <RadioButton Style="{StaticResource Pill}" GroupName="lf" Content="{loc:T cat.Security}" IsChecked="{Binding FilterSecurity, Mode=TwoWay}"/>
             </WrapPanel>
-            <Button Grid.Column="1" Style="{StaticResource AccentButton}" Content="{loc:T logs.export}" Command="{Binding ExportCommand}" VerticalAlignment="Top"/>
-        </Grid>
-        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="8" Margin="0,0,0,8">
-            <ListBox ItemsSource="{Binding Items}" Background="Transparent" BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="150"/>
-                                <ColumnDefinition Width="120"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource Sub}" Text="{Binding Time}" FontFamily="Consolas"/>
-                            <TextBlock Grid.Column="1" Style="{StaticResource Sub}" Text="{Binding Category}"/>
-                            <TextBlock Grid.Column="2" Style="{StaticResource Body}" Text="{Binding Message}"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <DockPanel Margin="18,10">
+                <TextBlock Style="{StaticResource H2}" Text="{loc:T ui.time}" Width="165" Margin="0"/>
+                <TextBlock Style="{StaticResource H2}" Text="{loc:T ui.type}" Width="150" Margin="0"/>
+                <TextBlock Style="{StaticResource H2}" Text="{loc:T ui.event}" Margin="0"/>
+            </DockPanel>
+        </StackPanel>
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="4">
+            <Grid>
+                <TextBlock Style="{StaticResource Sub}" Text="{loc:T ui.empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+                <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,7">
+                                <DockPanel>
+                                    <TextBlock Style="{StaticResource Sub}" Text="{Binding Time}" FontFamily="Consolas" Width="165" VerticalAlignment="Center"/>
+                                    <Border CornerRadius="7" Padding="8,4" Width="138" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#305796FF"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Error"><Setter Property="Background" Value="#44EF5262"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Connection"><Setter Property="Background" Value="#3532CFA9"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Kind}" Value="Security"><Setter Property="Background" Value="#408B5CF6"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Style="{StaticResource Body}" Text="{Binding Category}" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Body}" Text="{Binding Message}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
         </Border>
-        <TextBlock Grid.Row="3" Style="{StaticResource Sub}" Text="{Binding Message}"/>
+        <StackPanel Grid.Row="3">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Command="{Binding PreviousCommand}" Content="❮"/>
+                <TextBlock Style="{StaticResource Body}" Text="{Binding PageLabel}" Margin="18,0" VerticalAlignment="Center"/>
+                <Button Command="{Binding NextCommand}" Content="❯"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Sub}" Text="{Binding Message}"/>
+        </StackPanel>
     </Grid>
 </UserControl>

@@ -161,6 +161,7 @@ private fun AppRoot() {
                     onRepair = { pairVm.reset(); stack.add(ROUTE_PAIR) },
                 )
             }
+            app.handdeck.ui.LayoutTransferDialog(container)
             RingingDialog(container)
         }
     }

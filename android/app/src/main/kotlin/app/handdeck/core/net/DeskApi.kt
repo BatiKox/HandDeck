@@ -1,6 +1,8 @@
 package app.handdeck.core.net
 
 import app.handdeck.core.protocol.*
+import app.handdeck.dash.LayoutReply
+import app.handdeck.dash.LayoutRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -82,6 +84,15 @@ class DeskApi(
 
     suspend fun setVolume(level: Int?, muted: Boolean?): VolumeState =
         AppJson.decodeFromString(exec(builder("/api/v1/volume", true).post(AppJson.encodeToString(VolumeRequest(level, muted)).toRequestBody(json)).build()))
+
+    suspend fun layout(id: String): LayoutRequest =
+        AppJson.decodeFromString(exec(builder("/api/v1/dashboard/$id", false).get().build()))
+
+    suspend fun replyLayout(reply: LayoutReply) {
+        val body = AppJson.encodeToString(reply)
+        require(body.toByteArray().size <= 1_000_000)
+        exec(builder("/api/v1/dashboard/${reply.id}", true).post(body.toRequestBody(json)).build())
+    }
 
     suspend fun macros(): MacroCatalog = AppJson.decodeFromString(exec(builder("/api/v1/macros", false).get().build()))
 

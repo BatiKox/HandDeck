@@ -100,16 +100,25 @@ public partial class DashboardViewModel : ObservableObject
         _ => "kind.other",
     }];
 
+    [ObservableProperty] private string _ramUsage = "—";
+    [ObservableProperty] private double[] _cpuHistory = [];
+    [ObservableProperty] private double[] _gpuHistory = [];
+    [ObservableProperty] private double[] _ramHistory = [];
+
+    private static double[] Sample(double[] history, double? value) =>
+        value is { } n && double.IsFinite(n) ? [.. history.TakeLast(59), Math.Clamp(n, 0, 100)] : [];
+
     private void ApplyStatsNone()
     {
         var na = Loc.Instance["dash.unavailable"];
         CpuName = "";
-        CpuUsage = na;
+        CpuUsage = RamUsage = "—";
+        CpuHistory = GpuHistory = RamHistory = [];
         CpuTemp = na;
         RamText = na;
         UptimeText = TimeSpan.FromSeconds(Environment.TickCount64 / 1000).ToString(@"d\.hh\:mm\:ss");
         GpuName = "";
-        GpuUsage = na;
+        GpuUsage = "—";
         GpuTemp = na;
         GpuVram = na;
         DisksText = na;
@@ -121,25 +130,30 @@ public partial class DashboardViewModel : ObservableObject
     {
         if (!_active) return;
         var na = Loc.Instance["dash.unavailable"];
+        CpuHistory = Sample(CpuHistory, s.Cpu.UsagePercent);
+        GpuHistory = Sample(GpuHistory, s.Gpus?.FirstOrDefault()?.UsagePercent);
+        RamHistory = Sample(RamHistory, s.Ram?.UsagePercent);
+        RamUsage = s.Ram?.UsagePercent is { } ram ? $"{ram:0.#}%" : "—";
         CpuName = s.Cpu.Name ?? "";
-        CpuUsage = s.Cpu.UsagePercent is { } u ? $"{u:0.#}%" : na;
+        CpuUsage = s.Cpu.UsagePercent is { } u ? $"{u:0.#}%" : "—";
         CpuTemp = s.Cpu.TemperatureC is { } t ? $"{t:0.#} °C" : na;
-        RamText = s.Ram is { TotalBytes: { } total, UsedBytes: { } used, UsagePercent: { } pct }
-            ? $"{used / 1073741824.0:0.0} / {total / 1073741824.0:0.0} GB ({pct:0.#}%)"
+        RamText = s.Ram is { TotalBytes: { } total, UsedBytes: { } used }
+            ? $"{used / 1073741824.0:0.0} / {total / 1073741824.0:0.0} GB"
             : na;
         UptimeText = TimeSpan.FromSeconds(s.UptimeSeconds).ToString(@"d\.hh\:mm\:ss");
         if (s.Gpus is { Length: > 0 } gpus)
         {
             var g = gpus[0];
             GpuName = g.Name;
-            GpuUsage = g.UsagePercent is { } gu ? $"{gu:0.#}%" : na;
+            GpuUsage = g.UsagePercent is { } gu ? $"{gu:0.#}%" : "—";
             GpuTemp = g.TemperatureC is { } gt ? $"{gt:0.#} °C" : na;
             GpuVram = g is { VramUsedBytes: { } vu, VramTotalBytes: { } vt } ? $"{vu / 1073741824.0:0.0} / {vt / 1073741824.0:0.0} GB" : na;
         }
         else
         {
             GpuName = "";
-            GpuUsage = GpuTemp = GpuVram = na;
+            GpuUsage = "—";
+            GpuTemp = GpuVram = na;
         }
         DisksText = s.Disks is { Length: > 0 } disks
             ? string.Join("\n", disks.Select(d =>

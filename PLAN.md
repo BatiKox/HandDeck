@@ -46,6 +46,16 @@ Plan implementacji, etapy, priorytety i zależności. Aktualny stan: patrz `PROG
 | AOA (Android Open Accessory) | Czysty kanał USB niezależny od sieci | Wymaga sterownika WinUSB (Zadig/instalator), zgody przy każdym połączeniu, własnego transportu + TLS; znika MTP; znacznie większa złożoność – odrzucone (ewentualne rozszerzenie) |
 | ADB reverse/forward | Najprostsza implementacja | Wymaga debugowania USB i ADB – sprzeczne z wymaganiami – odrzucone |
 
+## Etap 6 – GUI Windows (0.7.2)
+- Pięć ekranów zgodnie z koncepcją HandDeck. Wspólna nawigacja, motywy, wykresy, parowanie na żądanie, kafelki makr i filtrowanie dziennika.
+- D29. Zachowujemy WPF, MVVM, PL/EN i protokół. Korzystamy z dostępnych danych urządzeń. Bez fikcyjnych pomiarów i bez zmian uprawnień.
+- Weryfikacja obejmuje kompilację, testy regresji, przegląd ekranów i zgodność wersji dystrybucyjnych.
+
+## Etap 7 – Pulpity (0.8.0)
+- Biblioteka lokalna, szablony, siatki obu orientacji, strony, edycja i podgląd WPF.
+- D30. Synchronicznie przekazujemy jeden profil na żądanie użytkownika, po potwierdzeniu na Androidzie. Nowa kopia jest domyślną operacją. Zachowujemy osobno profile makr, lokalny motyw i ustawienia prywatne.
+- D31. Rozszerzenie protokołu v1. Powiadomienia korzystają z istniejącego WSS, treść z uwierzytelnionego HTTPS. Brak trwałej kolejki przy rozłączeniu.
+
 ## Etapy
 1. **Etap 1 – MVP** (ZAKOŃCZONY implementacyjnie, v0.1.0; oczekuje testu na telefonie): Windows (tray, serwer, parowanie, głośność, SMTC, CPU/RAM), Android (QR, ręczne IP, tryby Wi-Fi/USB, głośność, muzyka, CPU/RAM), testy.
 2. Etap 2: GPU i temperatury (możliwy izolowany proces z podwyższonymi uprawnieniami – konsultacja), mikser audio, przełączanie urządzeń audio, zaawansowane multimedia.

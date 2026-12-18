@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HandDeck.App.Localization;
@@ -18,12 +17,27 @@ public partial class LogsViewModel : ObservableObject
     public LogsViewModel(AppHost host)
     {
         _host = host;
-        host.Log.Added += e => Ui.Post(() => OnAdded(e));
+        host.Log.Added += _ => Ui.Post(Reload);
         Loc.Instance.PropertyChanged += (_, _) => Reload();
         Reload();
     }
 
-    public ObservableCollection<LogItem> Items { get; } = [];
+    private const int PageSize = 12;
+    private int _page;
+    private int _pages = 1;
+    public LogItem[] Items { get; private set; } = [];
+    public LogItem[] Recent { get; private set; } = [];
+    public string PageLabel { get; private set; } = "";
+    public bool IsEmpty => Items.Length == 0;
+    [ObservableProperty] private string _search = "";
+    [ObservableProperty] private bool _today;
+    partial void OnSearchChanged(string value) => ResetPage();
+    partial void OnTodayChanged(bool value) => ResetPage();
+    private void ResetPage() { _page = 0; Reload(); }
+    private bool CanPrevious() => _page > 0;
+    private bool CanNext() => _page + 1 < _pages;
+    [RelayCommand(CanExecute = nameof(CanPrevious))] private void Previous() { _page--; Reload(); }
+    [RelayCommand(CanExecute = nameof(CanNext))] private void Next() { _page++; Reload(); }
 
     [ObservableProperty] private string _message = "";
 
@@ -38,22 +52,31 @@ public partial class LogsViewModel : ObservableObject
         _filter = f;
         foreach (var n in new[] { nameof(FilterAll), nameof(FilterConnection), nameof(FilterError), nameof(FilterAction), nameof(FilterSecurity) })
             OnPropertyChanged(n);
-        Reload();
+        ResetPage();
     }
 
     private LogItem Map(LogEntry e) => new(e.Time.ToString("yyyy-MM-dd HH:mm:ss"), Loc.Instance["cat." + e.Category], e.Message, e.Category);
 
     private void Reload()
     {
-        Items.Clear();
-        foreach (var e in _host.Log.Snapshot(_filter).TakeLast(500).Reverse()) Items.Add(Map(e));
-    }
-
-    private void OnAdded(LogEntry e)
-    {
-        if (_filter is not null && e.Category != _filter) return;
-        Items.Insert(0, Map(e));
-        while (Items.Count > 500) Items.RemoveAt(Items.Count - 1);
+        var entries = _host.Log.Snapshot();
+        Recent = entries.TakeLast(2).Reverse().Select(Map).ToArray();
+        var query = Search.Trim();
+        var matches = entries.Reverse()
+            .Where(e => (_filter is null || _filter == e.Category) && (!Today || e.Time.LocalDateTime.Date == DateTime.Today))
+            .Where(e => query.Length == 0 || e.Message.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || e.Time.ToString("yyyy-MM-dd HH:mm:ss").Contains(query))
+            .Take(500).ToArray();
+        _pages = Math.Max(1, (matches.Length + PageSize - 1) / PageSize);
+        _page = Math.Clamp(_page, 0, _pages - 1);
+        PreviousCommand.NotifyCanExecuteChanged();
+        NextCommand.NotifyCanExecuteChanged();
+        PageLabel = $"{_page + 1} / {_pages}";
+        Items = matches.Skip(_page * PageSize).Take(PageSize).Select(Map).ToArray();
+        OnPropertyChanged(nameof(Recent));
+        OnPropertyChanged(nameof(PageLabel));
+        OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
     [RelayCommand]

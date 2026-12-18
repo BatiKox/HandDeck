@@ -2,6 +2,37 @@
 
 Format: Semantic Versioning (MAJOR.MINOR.PATCH). Wpisy nie są usuwane.
 
+## [0.8.0] – 2026-12-18 – Pulpity
+
+### Dodano
+- Windows – biblioteka profili, miniatury, wyszukiwarka, sześć szablonów, 22 typy widgetów, edytor stron i orientacji, zmiana rozmiaru, siatka standardowa i gęsta, cofanie oraz ponawianie.
+- Windows i Android – ręczny transfer jednego profilu przez istniejące połączenie lokalne z potwierdzeniem na Androidzie. Wymiana plików JSON również bez połączenia.
+- Android – obsługa koloru linii wykresu z edytora Windows. Dotychczasowy import pełnej konfiguracji pozostaje dostępny.
+
+### Wersje
+- Windows, instalator i Android 0.8.0, Android versionCode 23. Rozszerzenie protokołu v1 nie wymaga ponownego parowania z wersją 0.7.x. Obie strony muszą mieć 0.8.0 do synchronizacji.
+
+## [0.7.4] – 2026-12-18 – floating chrome w scrollu siatki
+
+### Naprawiono
+- Android: przy ukrytym pasku chip i przyciski (player/profile/wygląd) są w nagłówku scrolla strony – nie zasłaniają widgetów i znikają przy przewijaniu w dół.
+- `versionName` 0.7.4 (`versionCode` 22).
+
+## [0.7.3] – 2026-12-18 – margines pod schowanym paskiem
+
+### Naprawiono
+- Android: przy ukrytym pasku górnym siatka widgetów ma górny margines, żeby chip „pokaż pasek” i przyciski nie zasłaniały widgetów.
+- `versionName` 0.7.3 (`versionCode` 21).
+
+## [0.7.2] – 2026-12-18 – przebudowa interfejsu Windows
+
+### Zmieniono
+- Nawigacja z ikonami, stanem serwera i wersją. Przegląd pokazuje wykresy CPU, GPU i RAM, połączenia oraz ostatnie zdarzenia.
+- Parowanie przez „Dodaj urządzenie” w Przeglądzie lub Urządzeniach albo „Pokaż kod QR” w zasobniku. Samo otwarcie listy nie generuje kodu. Uprawnienia są rozwijane przy urządzeniu.
+- Edytor makr zawiera zakładki profili, siatkę kafelków, podgląd ikon i ręczny zapis obok automatycznego.
+- Ustawienia zawierają wyszukiwarkę, przełączniki, motyw systemowy i sześć kolorów akcentu. Dziennik obsługuje wyszukiwanie, filtr dnia, kolorowe kategorie i stronicowanie.
+- Windows, instalator i Android mają wersję 0.7.2. Android otrzymał versionCode 20. Nie zmieniono protokołu ani interfejsu telefonu.
+
 ## [0.7.1] – 2026-12-18 – profil Dashboard
 
 ### Dodano

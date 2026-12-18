@@ -78,7 +78,9 @@ public partial class App : Application
         ApplyTheme(Host.Settings.Theme);
         _vm = new MainViewModel(Host);
         _window = new MainWindow(_vm);
-        ApplyWindowTheme(Host.Settings.Theme);
+        ApplyWindowTheme(ResolveTheme(Host.Settings.Theme));
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        Exit += (_, _) => Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         CreateTray();
         StartShowListener();
 
@@ -131,10 +133,33 @@ public partial class App : Application
 
     // ------------------------------------------------------------------ motyw
 
+    private void OnPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+    {
+        if (Host.Settings.Theme == "system")
+            Dispatcher.InvokeAsync(() => ApplyTheme(Host.Settings.Theme));
+    }
+
+    private static string ResolveTheme(string theme)
+    {
+        if (theme != "system") return theme;
+        var light = Microsoft.Win32.Registry.GetValue(
+            @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1);
+        return light is 0 ? "dark" : "light";
+    }
+
+    internal static readonly string[] Accents = ["#20DFCE", "#59A9FF", "#B59BFF", "#F884BE", "#FFA469", "#FFD663"];
+    private static readonly string[] LightAccents = ["#00736B", "#135EA6", "#6741B2", "#A12466", "#AD460A", "#836000"];
+
     public static void ApplyTheme(string theme)
     {
         var app = Application.Current;
+        theme = ResolveTheme(theme);
         var dict = new ResourceDictionary { Source = new Uri($"Themes/{(theme == "light" ? "Light" : "Dark")}.xaml", UriKind.Relative) };
+        var colors = theme == "light" ? LightAccents : Accents;
+        var index = ((App)app).Host.Settings.AccentIndex;
+        var accent = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(colors[index]);
+        dict["AccentBrush"] = new System.Windows.Media.SolidColorBrush(accent);
+        dict["SelectedBrush"] = new System.Windows.Media.SolidColorBrush(accent) { Opacity = .19 };
         app.Resources.MergedDictionaries[0] = dict;
 #pragma warning disable WPF0001 // Fluent theme – eksperymentalne API WPF (.NET 9+)
         app.ThemeMode = theme == "light" ? ThemeMode.Light : ThemeMode.Dark;
@@ -171,7 +196,7 @@ public partial class App : Application
         menu.Items.Add(_statusItem);
         menu.Items.Add(_devicesItem);
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("tray.qr", () => _window!.ShowTab(Tab.Devices)));
+        menu.Items.Add(Item("tray.qr", () => { _window!.ShowTab(Tab.Devices); _vm!.Devices.OpenPairing(); }));
         menu.Items.Add(Item("tray.restart", () => _ = Host.RestartServerAsync()));
         menu.Items.Add(Item("tray.settings", () => _window!.ShowTab(Tab.Settings)));
         menu.Items.Add(new Separator());

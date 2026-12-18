@@ -122,7 +122,7 @@ fun WidgetContent(w: WidgetInstance, vm: DashboardViewModel, cfg: ConfigViewMode
         "disks" -> { val s by vm.stats.collectAsStateWithLifecycle(); if (Permissions.MONITOR in perms) DisksCard(s?.disks.orEmpty(), w.options) else NoPermissionCard(R.string.disks, loading) }
         "network" -> { val s by vm.stats.collectAsStateWithLifecycle(); if (Permissions.MONITOR in perms) NetworkCard(s?.network.orEmpty(), w.options) else NoPermissionCard(R.string.network, loading) }
         "battery" -> { val s by vm.stats.collectAsStateWithLifecycle(); if (Permissions.MONITOR in perms) BatteryCard(s?.battery, w.options) else NoPermissionCard(R.string.battery, loading) }
-        "chart" -> ChartWidget(vm, w.options["metric"] ?: "cpu", Permissions.MONITOR in perms, loading)
+        "chart" -> ChartWidget(vm, w.options["metric"] ?: "cpu", Permissions.MONITOR in perms, loading, w.options["color"])
         "clock_digital" -> DigitalClockWidget(seconds = w.options["seconds"] == "true", h24 = w.options["h24"] != "false")
         "clock_analog" -> AnalogClockWidget()
         "date" -> DateWidget()
@@ -146,10 +146,11 @@ private fun NoPermissionCard(title: Int, loading: Boolean) {
 // ------------------------------------------------------------------ wykres historii
 
 @Composable
-fun ChartWidget(vm: DashboardViewModel, metric: String, allowed: Boolean, loadingPerms: Boolean) {
+fun ChartWidget(vm: DashboardViewModel, metric: String, allowed: Boolean, loadingPerms: Boolean, color: String? = null) {
     val tick by vm.historyTick.collectAsStateWithLifecycle()
     val data = remember(tick, metric) { vm.history.series(metric) }
-    val accent = DockColors.Accent
+    val accent = color?.takeIf { it.matches(Regex("#[0-9a-fA-F]{6}")) }
+        ?.let { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(it)) } ?: DockColors.Accent
     val grid = DockColors.Outline
     val percent = metric in listOf("cpu", "gpu", "ram")
     val unit = when (metric) {

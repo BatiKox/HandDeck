@@ -42,6 +42,8 @@ class DeskSession(
     private val _devices = MutableStateFlow<AudioDevicesState?>(null)
     private val _macros = MutableStateFlow<MacroCatalog?>(null)
     private val _focus = MutableStateFlow<FocusState?>(null)
+    private val _ticket = MutableStateFlow<String?>(null)
+    val layoutTicket = _ticket.asStateFlow()
     private val _latency = MutableStateFlow<Int?>(null)
     private val _permissions = MutableStateFlow<Set<String>>(emptySet())
 
@@ -219,6 +221,7 @@ class DeskSession(
                 "focus" -> data?.let { runCatching { AppJson.decodeFromJsonElement<FocusState>(it) }.getOrNull() }?.let { _focus.value = it }
                 "stats" -> data?.let { runCatching { AppJson.decodeFromJsonElement<StatsSnapshot>(it) }.getOrNull() }?.let { _stats.value = it }
                 "pong" -> obj["t"]?.jsonPrimitive?.longOrNull?.let { t ->
+                    _ticket.value = obj["dashboard"]?.jsonPrimitive?.contentOrNull?.takeIf { it.matches(Regex("[a-f0-9]{32}")) }
                     val rtt = (System.nanoTime() / 1_000_000 - t).toInt().coerceIn(0, 59_999)
                     _latency.value = rtt
                     webSocket.send(buildJsonObject { put("type", "latency"); put("ms", rtt) }.toString())
